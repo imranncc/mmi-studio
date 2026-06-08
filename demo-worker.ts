@@ -1,0 +1,1 @@
+import app from 'vinext/server/app-router-entry';

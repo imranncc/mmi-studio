@@ -1,0 +1,1 @@
+import {Miniflare} from 'miniflare';
