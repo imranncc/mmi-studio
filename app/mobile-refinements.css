@@ -1,0 +1,119 @@
+/* Shared phone layout; assessment-room geometry stays in globals.css. */
+@media (max-width: 680px) {
+  .workspace, .main-content, .tutor-grid, .chat-card,
+  .chat-header > div, .chat-compose, .message, .context-chip {
+    min-width: 0;
+  }
+
+  .main-content {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar { gap: 8px; min-height: 72px; height: auto; }
+  .mobile-brand { min-width: 0; flex-shrink: 0; }
+  .top-actions { min-width: 0; gap: 3px; }
+  .top-actions .sync-chip, .top-actions .avatar {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .top-actions .time-chip { min-height: 44px; }
+  .top-actions .time-chip span { overflow-wrap: anywhere; }
+
+  .mobile-nav {
+    padding-left: max(6px, env(safe-area-inset-left, 0px));
+    padding-right: max(6px, env(safe-area-inset-right, 0px));
+  }
+  .mobile-nav button { min-width: 0; min-height: 44px; }
+  .mobile-nav span { font-size: 9px; line-height: 1.25; overflow-wrap: anywhere; }
+
+  textarea, input[type="text"], input[type="number"], select,
+  .rating-card textarea, .rating-card select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .field-label { min-width: 0; overflow-wrap: anywhere; }
+  .button, .text-button, .check-label { overflow-wrap: anywhere; }
+  .button > svg, .text-button > svg { flex-shrink: 0; }
+  .button-row > .button { flex: 1 1 150px; }
+  .notice > div, .section-heading > div { min-width: 0; }
+  .markdown { overflow-wrap: anywhere; }
+  .markdown pre { max-width: 100%; overflow-x: auto; }
+  .markdown table { display: block; max-width: 100%; overflow-x: auto; }
+
+  .modal[open] {
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 20px);
+    max-height: calc(100dvh - 24px);
+  }
+  .modal-header { flex: 0 0 auto; gap: 10px; }
+  .modal-header h2 { min-width: 0; overflow-wrap: anywhere; }
+  .modal-header .icon-button { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+  .modal-body { min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+
+  .continuous-tutor .chat-card { min-height: 0; }
+  .continuous-tutor .messages {
+    height: clamp(220px, calc(var(--mmi-tutor-viewport-height, 100dvh) - 320px), 560px);
+    min-height: 0;
+    max-height: none;
+    flex: 0 1 auto;
+  }
+  .continuous-tutor .chat-header { align-items: flex-start; }
+  .continuous-tutor .tutor-avatar { flex-shrink: 0; }
+  .continuous-tutor .chat-header p { max-width: none; }
+  .continuous-tutor .conversation-toolbar { flex-wrap: wrap; gap: 8px; }
+  .continuous-tutor .conversation-toolbar > span { flex: 1 1 160px; }
+  .continuous-tutor .conversation-toolbar .text-button { min-height: 32px; }
+  .continuous-tutor .message-label { flex-wrap: wrap; gap: 4px 10px; }
+  .continuous-tutor .message-label time { margin-left: auto; white-space: normal; }
+  .continuous-tutor .context-chip { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .continuous-tutor .context-chip .icon-button { min-width: 36px; min-height: 36px; }
+  .continuous-tutor .chat-compose { flex: 0 0 auto; }
+  .continuous-tutor .chat-compose textarea { flex: 1 1 0; width: 0; min-width: 0; }
+  .continuous-tutor .send-button { width: 44px; height: 44px; }
+  .continuous-tutor .context-suggestion { overflow-wrap: anywhere; }
+  .continuous-tutor .practice-entry-heading { flex-wrap: wrap; }
+  .continuous-tutor .practice-entry-heading > div { min-width: 0; flex: 1 1 100px; }
+  .continuous-tutor .chat-footnote { padding-inline: 12px; }
+
+  /* WebKit's visual viewport shrinks with the keyboard even when dvh does not. */
+  .continuous-tutor[data-keyboard-open] .messages {
+    height: clamp(90px, calc(var(--mmi-tutor-viewport-height, 100dvh) - 230px), 300px);
+  }
+  .app-shell:has(.continuous-tutor[data-keyboard-open]) .mobile-nav { display: none; }
+}
+
+@media (max-width: 380px) {
+  .topbar { padding-inline: 12px; }
+  .mobile-brand { font-size: 15px; gap: 6px; }
+  .mobile-brand svg { width: 24px; height: 24px; }
+  .top-actions .time-chip { min-width: 44px; justify-content: center; }
+  .top-actions .time-chip span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .modal-header { padding: 12px 14px; }
+  .modal-body { padding: 16px; }
+  .continuous-tutor .chat-header h2 { font-size: 17px; }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .modal[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 16px); }
+  .modal-header { flex: 0 0 auto; padding-block: 10px; }
+  .modal-body { min-height: 0; max-height: none; overflow-y: auto; }
+  .continuous-tutor .chat-card { min-height: 0; }
+  .continuous-tutor .messages {
+    height: max(100px, calc(var(--mmi-tutor-viewport-height, 100dvh) - 210px));
+    min-height: 0;
+    max-height: none;
+    flex: 0 1 auto;
+  }
+  .continuous-tutor .chat-header { padding-block: 10px; }
+  .continuous-tutor .chat-compose textarea { min-height: 60px; font-size: 16px; }
+}
