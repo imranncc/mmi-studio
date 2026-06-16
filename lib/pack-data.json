@@ -1,0 +1,1422 @@
+{
+  "version": "demo-1",
+  "cases": {
+    "B01": {
+      "id": "B01",
+      "title": "Library book swap",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "baseline",
+      "prompt": "You are helping run a library book swap. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "B02": {
+      "id": "B02",
+      "title": "Neighborhood garden",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "baseline",
+      "prompt": "You are helping run a neighborhood garden. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "B03": {
+      "id": "B03",
+      "title": "Community puzzle night",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "baseline",
+      "prompt": "You are helping run a community puzzle night. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "G01": {
+      "id": "G01",
+      "title": "Clothing exchange",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "guided",
+      "prompt": "You are helping run a clothing exchange. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "G02": {
+      "id": "G02",
+      "title": "Toy lending fair",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "guided",
+      "prompt": "You are helping run a toy lending fair. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "G03": {
+      "id": "G03",
+      "title": "Repair workshop",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "guided",
+      "prompt": "You are helping run a repair workshop. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "G04": {
+      "id": "G04",
+      "title": "Public art club",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "guided",
+      "prompt": "You are helping run a public art club. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "G05": {
+      "id": "G05",
+      "title": "Reading group",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "guided",
+      "prompt": "You are helping run a reading group. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "T01": {
+      "id": "T01",
+      "title": "Board game meetup",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "transfer",
+      "prompt": "You are helping run a board game meetup. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "T02": {
+      "id": "T02",
+      "title": "Seed exchange",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "transfer",
+      "prompt": "You are helping run a seed exchange. Just before opening, a late request competes with an earlier booking. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a late request competes with an earlier booking",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "T03": {
+      "id": "T03",
+      "title": "Library book swap",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "transfer",
+      "prompt": "You are helping run a library book swap. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "T04": {
+      "id": "T04",
+      "title": "Neighborhood garden",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "transfer",
+      "prompt": "You are helping run a neighborhood garden. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "T05": {
+      "id": "T05",
+      "title": "Community puzzle night",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "transfer",
+      "prompt": "You are helping run a community puzzle night. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "R01": {
+      "id": "R01",
+      "title": "Clothing exchange",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "repair",
+      "prompt": "You are helping run a clothing exchange. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "R02": {
+      "id": "R02",
+      "title": "Toy lending fair",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "repair",
+      "prompt": "You are helping run a toy lending fair. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "R03": {
+      "id": "R03",
+      "title": "Repair workshop",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "repair",
+      "prompt": "You are helping run a repair workshop. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E01": {
+      "id": "E01",
+      "title": "Public art club",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "exit",
+      "prompt": "You are helping run a public art club. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E02": {
+      "id": "E02",
+      "title": "Reading group",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "exit",
+      "prompt": "You are helping run a reading group. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E03": {
+      "id": "E03",
+      "title": "Board game meetup",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "exit",
+      "prompt": "You are helping run a board game meetup. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E04": {
+      "id": "E04",
+      "title": "Seed exchange",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "exit",
+      "prompt": "You are helping run a seed exchange. Just before opening, two helpers disagree about how to assign tasks. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "two helpers disagree about how to assign tasks",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E05": {
+      "id": "E05",
+      "title": "Library book swap",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "exit",
+      "prompt": "You are helping run a library book swap. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E06": {
+      "id": "E06",
+      "title": "Neighborhood garden",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "exit",
+      "prompt": "You are helping run a neighborhood garden. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E07": {
+      "id": "E07",
+      "title": "Community puzzle night",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "exit",
+      "prompt": "You are helping run a community puzzle night. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E08": {
+      "id": "E08",
+      "title": "Clothing exchange",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "exit",
+      "prompt": "You are helping run a clothing exchange. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E09": {
+      "id": "E09",
+      "title": "Toy lending fair",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "exit",
+      "prompt": "You are helping run a toy lending fair. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "E10": {
+      "id": "E10",
+      "title": "Repair workshop",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "exit",
+      "prompt": "You are helping run a repair workshop. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "X01": {
+      "id": "X01",
+      "title": "Public art club",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "reserve",
+      "prompt": "You are helping run a public art club. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "X02": {
+      "id": "X02",
+      "title": "Reading group",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "reserve",
+      "prompt": "You are helping run a reading group. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "X03": {
+      "id": "X03",
+      "title": "Board game meetup",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "reserve",
+      "prompt": "You are helping run a board game meetup. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "X04": {
+      "id": "X04",
+      "title": "Seed exchange",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "reserve",
+      "prompt": "You are helping run a seed exchange. Just before opening, a visitor cannot use the sign-up form. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a visitor cannot use the sign-up form",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "X05": {
+      "id": "X05",
+      "title": "Library book swap",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "reserve",
+      "prompt": "You are helping run a library book swap. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P01": {
+      "id": "P01",
+      "title": "Neighborhood garden",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "optional",
+      "prompt": "You are helping run a neighborhood garden. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P02": {
+      "id": "P02",
+      "title": "Community puzzle night",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "optional",
+      "prompt": "You are helping run a community puzzle night. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P03": {
+      "id": "P03",
+      "title": "Clothing exchange",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "optional",
+      "prompt": "You are helping run a clothing exchange. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P04": {
+      "id": "P04",
+      "title": "Toy lending fair",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "optional",
+      "prompt": "You are helping run a toy lending fair. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P05": {
+      "id": "P05",
+      "title": "Repair workshop",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "optional",
+      "prompt": "You are helping run a repair workshop. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P06": {
+      "id": "P06",
+      "title": "Public art club",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "optional",
+      "prompt": "You are helping run a public art club. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P07": {
+      "id": "P07",
+      "title": "Reading group",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "optional",
+      "prompt": "You are helping run a reading group. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P08": {
+      "id": "P08",
+      "title": "Board game meetup",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "optional",
+      "prompt": "You are helping run a board game meetup. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P09": {
+      "id": "P09",
+      "title": "Seed exchange",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "optional",
+      "prompt": "You are helping run a seed exchange. Just before opening, a volunteer wants to publish the attendance list. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a volunteer wants to publish the attendance list",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P10": {
+      "id": "P10",
+      "title": "Library book swap",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "optional",
+      "prompt": "You are helping run a library book swap. Just before opening, a delivery has gone missing. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a delivery has gone missing",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P11": {
+      "id": "P11",
+      "title": "Neighborhood garden",
+      "source": "Fictional practice set",
+      "family": "F1",
+      "stage": "optional",
+      "prompt": "You are helping run a neighborhood garden. Just before opening, a delivery has gone missing. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a delivery has gone missing",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P12": {
+      "id": "P12",
+      "title": "Community puzzle night",
+      "source": "Fictional practice set",
+      "family": "F2",
+      "stage": "optional",
+      "prompt": "You are helping run a community puzzle night. Just before opening, a delivery has gone missing. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a delivery has gone missing",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P13": {
+      "id": "P13",
+      "title": "Clothing exchange",
+      "source": "Fictional practice set",
+      "family": "F3",
+      "stage": "optional",
+      "prompt": "You are helping run a clothing exchange. Just before opening, a delivery has gone missing. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a delivery has gone missing",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P14": {
+      "id": "P14",
+      "title": "Toy lending fair",
+      "source": "Fictional practice set",
+      "family": "F4",
+      "stage": "optional",
+      "prompt": "You are helping run a toy lending fair. Just before opening, a delivery has gone missing. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a delivery has gone missing",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    },
+    "P15": {
+      "id": "P15",
+      "title": "Repair workshop",
+      "source": "Fictional practice set",
+      "family": "F5",
+      "stage": "optional",
+      "prompt": "You are helping run a repair workshop. Just before opening, a delivery has gone missing. You can ask one teammate for help. Explain what you would clarify, who could be affected and how you would follow up. What would change your plan?",
+      "contract": {
+        "required_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "critical_outputs": [
+          "Clarify the concern",
+          "Consider the people affected",
+          "Describe a practical follow-up"
+        ],
+        "material_facts_and_role": "a delivery has gone missing",
+        "serviceable_anchor": "Propose a feasible first step.",
+        "strong_anchor": "Explain the tradeoff and check the result.",
+        "critical_gaps": [
+          "Assuming facts without checking"
+        ]
+      }
+    }
+  },
+  "lessons": [
+    {
+      "id": "L00",
+      "title": "Orientation",
+      "body": "Practise this step in one sentence. Use fictional situations only."
+    },
+    {
+      "id": "L01",
+      "title": "Read the task",
+      "body": "Practise this step in one sentence. Identify the decision."
+    },
+    {
+      "id": "L02",
+      "title": "Ask first",
+      "body": "Practise this step in one sentence. Name the missing fact."
+    },
+    {
+      "id": "L03",
+      "title": "Listen",
+      "body": "Practise this step in one sentence. Summarize the other perspective."
+    },
+    {
+      "id": "L04",
+      "title": "Consider options",
+      "body": "Practise this step in one sentence. Compare two feasible actions."
+    },
+    {
+      "id": "L05",
+      "title": "Choose",
+      "body": "Practise this step in one sentence. State your reasoning."
+    },
+    {
+      "id": "L06",
+      "title": "Follow up",
+      "body": "Practise this step in one sentence. Choose a way to check progress."
+    },
+    {
+      "id": "L07",
+      "title": "Reflect",
+      "body": "Practise this step in one sentence. Identify one improvement."
+    }
+  ],
+  "drills": [
+    {
+      "id": "D01",
+      "title": "Library book swap",
+      "kind": "reading",
+      "body": "At a library book swap, a late request competes with an earlier booking. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D02",
+      "title": "Neighborhood garden",
+      "kind": "reading",
+      "body": "At a neighborhood garden, two helpers disagree about how to assign tasks. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D03",
+      "title": "Community puzzle night",
+      "kind": "reading",
+      "body": "At a community puzzle night, a visitor cannot use the sign-up form. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D04",
+      "title": "Clothing exchange",
+      "kind": "reading",
+      "body": "At a clothing exchange, a volunteer wants to publish the attendance list. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D05",
+      "title": "Toy lending fair",
+      "kind": "reading",
+      "body": "At a toy lending fair, a delivery has gone missing. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D06",
+      "title": "Repair workshop",
+      "kind": "reading",
+      "body": "At a repair workshop, a late request competes with an earlier booking. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D07",
+      "title": "Public art club",
+      "kind": "reading",
+      "body": "At a public art club, two helpers disagree about how to assign tasks. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D08",
+      "title": "Reading group",
+      "kind": "reading",
+      "body": "At a reading group, a visitor cannot use the sign-up form. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D09",
+      "title": "Board game meetup",
+      "kind": "reading",
+      "body": "At a board game meetup, a volunteer wants to publish the attendance list. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "D10",
+      "title": "Seed exchange",
+      "kind": "reading",
+      "body": "At a seed exchange, a delivery has gone missing. Identify the central issue.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S01",
+      "title": "Library book swap",
+      "kind": "speaking",
+      "body": "At a library book swap, a late request competes with an earlier booking. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S02",
+      "title": "Neighborhood garden",
+      "kind": "speaking",
+      "body": "At a neighborhood garden, two helpers disagree about how to assign tasks. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S03",
+      "title": "Community puzzle night",
+      "kind": "speaking",
+      "body": "At a community puzzle night, a visitor cannot use the sign-up form. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S04",
+      "title": "Clothing exchange",
+      "kind": "speaking",
+      "body": "At a clothing exchange, a volunteer wants to publish the attendance list. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S05",
+      "title": "Toy lending fair",
+      "kind": "speaking",
+      "body": "At a toy lending fair, a delivery has gone missing. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S06",
+      "title": "Repair workshop",
+      "kind": "speaking",
+      "body": "At a repair workshop, a late request competes with an earlier booking. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S07",
+      "title": "Public art club",
+      "kind": "speaking",
+      "body": "At a public art club, two helpers disagree about how to assign tasks. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    },
+    {
+      "id": "S08",
+      "title": "Reading group",
+      "kind": "speaking",
+      "body": "At a reading group, a visitor cannot use the sign-up form. Explain a first step aloud.",
+      "check": "Separate the facts from assumptions."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "DEMO-01",
+      "title": "Library swap helper",
+      "kind": "roles",
+      "tags": [
+        "library",
+        "teamwork"
+      ],
+      "status": "Fictional example"
+    }
+  ],
+  "documents": {
+    "DEMO-01": {
+      "id": "DEMO-01",
+      "title": "Library swap helper",
+      "kind": "roles",
+      "tags": [
+        "library",
+        "teamwork"
+      ],
+      "status": "Fictional example",
+      "source": "Demo",
+      "body": "Fictional example. A helper at a library book swap noticed that visitors could not find the returns desk. The team tested two signs and asked for feedback."
+    }
+  },
+  "counts": {
+    "roles": 1,
+    "contexts": 0,
+    "essays": 0,
+    "sources": 0
+  },
+  "schedule": "Complete the baseline, lessons, practice and review in order.",
+  "memory": "Clarify, consider, decide, follow up.",
+  "reviewer": "Use only evidence in the response.",
+  "tutor": "## Practice\nAsk one focused question about the next step.",
+  "retrieval": "## Examples\nTreat all example records as fictional.",
+  "protocol": {},
+  "exitInstructions": "Complete all stations before reviewing feedback.",
+  "reserveMap": {
+    "E01": "X01",
+    "E02": "X02",
+    "E03": "X03",
+    "E04": "X04",
+    "E05": "X05",
+    "E06": "X01",
+    "E07": "X02",
+    "E08": "X03",
+    "E09": "X04",
+    "E10": "X05"
+  }
+}
