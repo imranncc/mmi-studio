@@ -16,3 +16,33 @@ test('a relaunched window can recover exactly the expired recording without rese
  assert.equal(canRecoverRecording(active,newOwner,recordingId,true,deadline+86400000),true,'an app relaunched the following day can still save its device copy');
  assert.equal(JSON.stringify(active),snapshot,'eligibility must not mutate timing, ownership, or the active attempt');
 });
+
+test('recovery needs an explicit request and the exact current recording ID',()=>{
+ const active=unified(),now=recordingDeadline(active);
+ for(const requested of [false,undefined,null,0,1,'true','false'])assert.equal(canRecoverRecording(active,newOwner,recordingId,requested,now),false,`reject non-boolean consent ${String(requested)}`);
+ for(const id of [undefined,null,'','44444444-4444-4444-8444-444444444444',`${recordingId} `])assert.equal(canRecoverRecording(active,newOwner,id,true,now),false,'an older or unrelated file cannot recover this attempt');
+ assert.equal(canRecoverRecording(null,newOwner,recordingId,true,now),false);
+ assert.equal(canRecoverRecording(undefined,newOwner,recordingId,true,now),false);
+});
+
+test('missing or malformed window identities cannot take the recovery path',()=>{
+ const active=unified(),now=recordingDeadline(active);
+ for(const owner of [undefined,null,'','not-a-window',newOwner.slice(0,-1),`${newOwner}x`,'z'.repeat(36),'-'.repeat(36),'a'.repeat(36),123,{}])assert.equal(canRecoverRecording(active,owner,recordingId,true,now),false,`reject invalid identity ${String(owner)}`);
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,now),true);
+});
+
+test('recovery uses the stored unified clock even if answerStartedAt changes',()=>{
+ const active={...unified(),answerStartedAt:900000};
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,480999),false);
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,481000),true,'a delayed media start must not extend the recovery lockout');
+});
+
+test('legacy split recordings retain their original preparation and answer timing during recovery',()=>{
+ const active={...unified(),timingMode:'split',preparationSeconds:120,responseSeconds:300};
+ delete active.answerStartedAt;
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,420999),false);
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,421000),true);
+ active.answerStartedAt=61000;
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,360999),false);
+ assert.equal(canRecoverRecording(active,newOwner,recordingId,true,361000),true,'an explicitly started split answer keeps its saved response deadline');
+});
