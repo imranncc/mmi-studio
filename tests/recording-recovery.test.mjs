@@ -71,3 +71,39 @@ test('saving the recovered station then ending the run preserves both answers an
  assert.equal(simulationStartOpen(s,attempts),true,'the learner can choose another practice after recovery');
  assert.equal(feedbackOpen(s,attempts,attempts[1]),true,'the recovered response is available for review');
 });
+
+test('ending an interrupted run must be explicitly requested',()=>{
+ const {s,active}=interruptedPractice();advanceSimulation(s,active,900000);s.active=null;
+ const before=structuredClone(s);
+ for(const requested of [false,undefined,null,0,'true']){
+  endRecoveredPractice(s,active,requested,900001);
+  assert.deepEqual(s,before,'normal saves must retain automatic circuit continuation');
+ }
+});
+
+test('recovery ending cannot touch a course recording or an unrelated circuit',()=>{
+ for(const active of [{id:'B01',recordingId},{...unified(),simulationId:'another-run'}]){
+  const {s}=interruptedPractice(),before=structuredClone(s);
+  endRecoveredPractice(s,active,true,900001);
+  assert.deepEqual(s,before);
+ }
+ const s=initialState(),before=structuredClone(s);
+ endRecoveredPractice(s,{id:'B01',recordingId},true,900001);
+ assert.deepEqual(s,before);
+});
+
+test('a recovered final station remains completed rather than being relabelled incomplete',()=>{
+ const s=initialState(),active={...unified(),id:'A01'};
+ s.rehearsal={id:active.simulationId,...simulationSettings({count:1}),status:'running',index:0,recordingIds:[],recorderOwner:oldOwner};
+ advanceSimulation(s,active,900000);
+ const completed=structuredClone(s);
+ endRecoveredPractice(s,active,true,900001);
+ assert.deepEqual(s,completed);
+ assert.equal(s.rehearsal.status,'completed');assert.deepEqual(s.rehearsal.recordingIds,[recordingId]);
+});
+
+test('an already ended run is not changed or re-ended by a retried recovery',()=>{
+ const {s,active}=interruptedPractice();advanceSimulation(s,active,900000);s.active=null;endRecoveredPractice(s,active,true,900001);
+ const ended=structuredClone(s);endRecoveredPractice(s,active,true,950000);
+ assert.deepEqual(s,ended,'the original recorded end time and explanation remain stable');
+});
