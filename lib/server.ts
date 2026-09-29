@@ -41,3 +41,7 @@ export async function bootstrap(userId:string,owner:string|null=null){
  if(visibleState.rehearsal){const {recorderOwner,...rehearsal}=visibleState.rehearsal;visibleState.rehearsal={...rehearsal,ownedByThisWindow:ownsRecording(s.rehearsal,owner)};}
  return {serverTime:Date.now(),state:visibleState,revision,next,attempts:attempts.map(a=>publicAttempt(s,attempts,a)),profiles:teach?pack.profiles:[],lessons:teach?pack.lessons:pack.lessons.filter((l:any)=>l.id==='L00'),memory:teach?pack.memory:null,schedule:pack.schedule,counts:pack.counts,aiReady:host.ready,host,learningOpen:teach,baselineDone:baselineDone(attempts),exitResult:exitResult(s,attempts),version:pack.version};
 }
+export function findPersonal(query:string,hidden:string[]=[]){
+ const words=query.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);
+ return pack.profiles.filter((p:any)=>!hidden.includes(p.id)&&p.kind!=='sources').map((p:any)=>({p,score:words.reduce((n:number,w:string)=>n+((p.title+' '+p.tags.join(' ')+' '+pack.documents[p.id].body.slice(0,7000)).toLowerCase().includes(w)?1:0),0)})).filter((x:any)=>x.score>0).sort((a:any,b:any)=>b.score-a.score).slice(0,3).map((x:any)=>({id:x.p.id,title:x.p.title,body:pack.documents[x.p.id].body.slice(0,18000)}));
+}
