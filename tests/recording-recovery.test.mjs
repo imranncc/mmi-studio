@@ -46,3 +46,28 @@ test('legacy split recordings retain their original preparation and answer timin
  assert.equal(canRecoverRecording(active,newOwner,recordingId,true,360999),false);
  assert.equal(canRecoverRecording(active,newOwner,recordingId,true,361000),true,'an explicitly started split answer keeps its saved response deadline');
 });
+
+function interruptedPractice(){
+ const s=initialState();
+ s.rehearsal={id:'interrupted-run',...simulationSettings({count:8}),status:'running',index:1,recordingIds:['previous-saved-answer'],recorderOwner:oldOwner,breakComplete:false};
+ const active=unified();s.active=active;
+ return {s,active};
+}
+
+test('saving the recovered station then ending the run preserves both answers and prevents unattended continuation',()=>{
+ const {s,active}=interruptedPractice(),courseBefore={startedAt:s.startedAt,completed:[...s.completed],reviewed:[...s.reviewed]};
+ const attempts=[{id:'previous-saved-answer',exercise_id:'A01',attempt_no:1,mode:'audio'},{id:recordingId,exercise_id:'A02',attempt_no:1,mode:'audio'}];
+ advanceSimulation(s,active,900000);s.active=null;
+ assert.equal(nextTask(s,attempts).kind,'sim-transition');
+ endRecoveredPractice(s,active,true,900001);
+ assert.equal(s.rehearsal.status,'ended_early');
+ assert.equal(s.rehearsal.endedAt,900001);
+ assert.equal(typeof s.rehearsal.endReason,'string');assert.ok(s.rehearsal.endReason.trim().length>0);
+ assert.equal(s.rehearsal.transitionStartedAt,undefined);
+ assert.equal(s.rehearsal.index,2);
+ assert.deepEqual(s.rehearsal.recordingIds,['previous-saved-answer',recordingId]);
+ assert.deepEqual({startedAt:s.startedAt,completed:s.completed,reviewed:s.reviewed},courseBefore,'extra-practice recovery must not advance or start the course');
+ assert.equal(nextTask(s,attempts).kind,'welcome');
+ assert.equal(simulationStartOpen(s,attempts),true,'the learner can choose another practice after recovery');
+ assert.equal(feedbackOpen(s,attempts,attempts[1]),true,'the recovered response is available for review');
+});
