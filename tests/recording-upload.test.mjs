@@ -140,3 +140,89 @@ test('an unconfirmed part stops after three attempts and pending status never re
  await rejected;assert.equal(attempts,3);assert.deepEqual(progress,[0]);
  assert.deepEqual(postBodies.map(body=>body.action),['init','part-status']);
 });
+
+test('lost PUT responses recover the exact receipt and continue without re-uploading earlier parts',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const failures=[deferred(),deferred()],putCalls=[],postBodies=[],progress=[];let secondAttempts=0;
+ const fetcher=async(url,init)=>{
+  if(init.method==='PUT'){
+   const part=Number(new URL(url,'https://example.test').searchParams.get('part'));
+   putCalls.push({part,bytes:[...new Uint8Array(init.body)]});
+   if(part===2){secondAttempts++;failures[secondAttempts-1]?.resolve();throw new TypeError('Response connection lost');}
+   return response({partNumber:part,etag:`etag-${part}`});
+  }
+  const body=JSON.parse(init.body);postBodies.push(body);
+  if(body.action==='init')return response({uploadToken:'token',partSize:3});
+  if(body.action==='part-status'){
+   assert.equal(secondAttempts,3,'status recovery happens only after the limited PUT retries');
+   assert.deepEqual(body,{action:'part-status',uploadToken:'token',partNumber:2});
+   assert.deepEqual(progress,[0,42],'unconfirmed media does not advance progress');
+   return response({partNumber:2,etag:'confirmed-server-etag'});
+  }
+  assert.equal(body.action,'complete');
+  assert.deepEqual(body.parts,[{partNumber:1,etag:'etag-1'},{partNumber:2,etag:'confirmed-server-etag'},{partNumber:3,etag:'etag-3'}]);
+  return response({saved:true});
+ };
+ const pending=uploadRecording(input(new Blob([new Uint8Array([0,1,2,3,4,5,6])])),headers,value=>progress.push(value),fetcher);
+ await failures[0].promise;await advanceRetry(t,400);
+ await failures[1].promise;await advanceRetry(t,800);
+ assert.deepEqual(await pending,{saved:true});
+ assert.deepEqual(putCalls,[{part:1,bytes:[0,1,2]},{part:2,bytes:[3,4,5]},{part:2,bytes:[3,4,5]},{part:2,bytes:[3,4,5]},{part:3,bytes:[6]}]);
+ assert.deepEqual(postBodies.map(body=>body.action),['init','part-status','complete']);
+ assert.deepEqual(progress,[0,42,85,99,100]);
+});
+
+test('already-saved part status returns the confirmed result without further reads or completion',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const failures=[deferred(),deferred()],postBodies=[],progress=[],slices=[],saved={recordingId:'recording-id',saved:true};let attempts=0;
+ const actualBlob=new Blob(['multiple parts']);
+ const blob={size:actualBlob.size,type:'video/mp4',slice(start,end){slices.push([start,end]);return actualBlob.slice(start,end);}};
+ const fetcher=async(url,init)=>{
+  if(init.method==='PUT'){
+   attempts++;failures[attempts-1]?.resolve();throw new TypeError('Response unavailable');
+  }
+  const body=JSON.parse(init.body);postBodies.push(body);
+  if(body.action==='init')return response({uploadToken:'token',partSize:3});
+  assert.deepEqual(body,{action:'part-status',uploadToken:'token',partNumber:1});
+  return response({alreadySaved:true,data:saved});
+ };
+ const pending=uploadRecording(input(blob),headers,value=>progress.push(value),fetcher);
+ await failures[0].promise;await advanceRetry(t,400);
+ await failures[1].promise;await advanceRetry(t,800);
+ assert.deepEqual(await pending,saved);
+ assert.equal(attempts,3);assert.deepEqual(slices,[[0,3]]);
+ assert.deepEqual(postBodies.map(body=>body.action),['init','part-status']);
+ assert.deepEqual(progress,[0,100]);
+});
+
+test('pending status preserves a connection-loss error and previously confirmed progress',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const failures=[deferred(),deferred()],progress=[],postActions=[];let failedAttempts=0;
+ const fetcher=async(url,init)=>{
+  if(init.method==='PUT'){
+   const part=Number(new URL(url,'https://example.test').searchParams.get('part'));
+   if(part===1)return response({partNumber:1,etag:'saved-first-part'});
+   failedAttempts++;failures[failedAttempts-1]?.resolve();throw new TypeError('Failed to fetch');
+  }
+  const body=JSON.parse(init.body);postActions.push(body.action);
+  if(body.action==='init')return response({uploadToken:'token',partSize:3});
+  assert.deepEqual(body,{action:'part-status',uploadToken:'token',partNumber:2});
+  return response({pending:true});
+ };
+ const pending=uploadRecording(input(new Blob(['abcdef'])),headers,value=>progress.push(value),fetcher);
+ const rejected=assert.rejects(pending,/connection dropped.*recording is kept on this device/i);
+ await failures[0].promise;await advanceRetry(t,400);
+ await failures[1].promise;await advanceRetry(t,800);
+ await rejected;
+ assert.equal(failedAttempts,3);assert.deepEqual(postActions,['init','part-status']);
+ assert.deepEqual(progress,[0,50],'pending status cannot turn a partial upload into 100%');
+});
+
+test('invalid service part sizes fail before reading or sending media',async t=>{
+ for(const partSize of [0,-1,0.5,6*MiB+1,'1024',null])await t.test(String(partSize),async()=>{
+  let calls=0;
+  const blob={size:100,type:'video/mp4',slice(){assert.fail('invalid configuration must not read media');}};
+  await assert.rejects(uploadRecording(input(blob),headers,undefined,async()=>{calls++;return response({uploadToken:'token',partSize});}),/invalid part size/);
+  assert.equal(calls,1);
+ });
+});
