@@ -76,3 +76,67 @@ test('a failed part retries the same bytes without restarting successful parts',
  assert.equal(initCount,1);assert.equal(completeCount,1);
  assert.deepEqual(progress,[0,42,85,99,100],'retry does not reset or double-count progress');
 });
+
+test('non-retryable 4xx errors stop immediately and never complete',async t=>{
+ for(const status of [400,401,403,409,413])await t.test(String(status),async()=>{
+  const calls=[],progress=[];
+  const fetcher=async(url,init)=>{
+   calls.push(init.method);
+   if(init.method==='POST')return response({uploadToken:'token',partSize:3});
+   return response({error:`Rejected ${status}`},status);
+  };
+  await assert.rejects(uploadRecording(input(new Blob(['answer'])),headers,value=>progress.push(value),fetcher),{message:`Rejected ${status}`});
+  assert.deepEqual(calls,['POST','PUT']);assert.deepEqual(progress,[0]);
+ });
+});
+
+test('an already-saved recording returns its result without reading or uploading media',async()=>{
+ let calls=0;const progress=[],saved={recordingId:'recording-id',saved:true};
+ const blob={size:99,type:'audio/webm',slice(){assert.fail('saved media must not be read again');}};
+ const result=await uploadRecording(input(blob),headers,value=>progress.push(value),async(url,init)=>{
+  calls++;assert.equal(JSON.parse(init.body).action,'init');return response({alreadySaved:true,data:saved});
+ });
+ assert.deepEqual(result,saved);assert.equal(calls,1);assert.deepEqual(progress,[0,100]);
+});
+
+test('completion retries reuse receipts without uploading any part again',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const firstFailed=deferred(),secondFailed=deferred(),calls=[],completeBodies=[],progress=[];
+ const fetcher=async(url,init)=>{
+  calls.push(init.method);
+  if(init.method==='PUT')return response({partNumber:1,etag:'stable-etag'});
+  const body=JSON.parse(init.body);
+  if(body.action==='init')return response({uploadToken:'token',partSize:6*MiB});
+  completeBodies.push(body);
+  if(completeBodies.length===1){firstFailed.resolve();throw new TypeError('Network disconnected');}
+  if(completeBodies.length===2){secondFailed.resolve();return response({error:'Try again'},502);}
+  return response({saved:true});
+ };
+ const pending=uploadRecording(input(new Blob(['one answer'])),headers,value=>progress.push(value),fetcher);
+ await firstFailed.promise;await advanceRetry(t,400);
+ await secondFailed.promise;await advanceRetry(t,800);
+ assert.deepEqual(await pending,{saved:true});
+ assert.deepEqual(calls,['POST','PUT','POST','POST','POST']);
+ assert.equal(completeBodies.length,3);assert.deepEqual(completeBodies[0],completeBodies[1]);assert.deepEqual(completeBodies[1],completeBodies[2]);
+ assert.deepEqual(progress,[0,99,100]);
+});
+
+test('an unconfirmed part stops after three attempts and pending status never reports completion',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const failures=[deferred(),deferred()],progress=[],postBodies=[];let attempts=0;
+ const fetcher=async(url,init)=>{
+  if(init.method==='POST'){
+   const body=JSON.parse(init.body);postBodies.push(body);
+   if(body.action==='init')return response({uploadToken:'token',partSize:6*MiB});
+   assert.deepEqual(body,{action:'part-status',uploadToken:'token',partNumber:1});
+   return response({pending:true});
+  }
+  attempts++;failures[attempts-1]?.resolve();return response({error:'Service unavailable'},503);
+ };
+ const pending=uploadRecording(input(new Blob(['answer'])),headers,value=>progress.push(value),fetcher);
+ const rejected=assert.rejects(pending,{message:'Service unavailable'});
+ await failures[0].promise;await advanceRetry(t,400);
+ await failures[1].promise;await advanceRetry(t,800);
+ await rejected;assert.equal(attempts,3);assert.deepEqual(progress,[0]);
+ assert.deepEqual(postBodies.map(body=>body.action),['init','part-status']);
+});
