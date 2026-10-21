@@ -1,0 +1,1 @@
+export type AudioDraft={id:string;blob:Blob;duration:number;finished:boolean;issue?:string;at:number};
