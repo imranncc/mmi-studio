@@ -112,3 +112,10 @@ test('legacy saved rehearsal remains manual with its existing split clock and re
 test('early-ended rehearsal preserves history without counting toward the exit test',()=>{const s=initialState();s.startedAt=1;s.reviewed=baseline.map(a=>a.id);s.rehearsal={id:'run',status:'ended_early',index:2,recordingIds:['r1','r2']};assert.equal(simulationTask(s),null);assert.equal(nextTask(s,baseline).id,'L01');assert.equal(learningOpen(s,baseline),true);});
 test('device ownership and absolute response deadlines cannot reset on refresh',()=>{const a={openedAt:1000,preparationSeconds:120,responseSeconds:480,recorderOwner:'first'};assert.equal(recordingDeadline(a),601000);a.answerStartedAt=61000;assert.equal(recordingDeadline(a),541000);assert.equal(ownsRecording(a,'first'),true);assert.equal(ownsRecording(a,'second'),false);assert.equal(ownsRecording(a,null),false);assert.equal(ownsRecording({openedAt:1},null),true);});
 test('an unrelated or duplicate save cannot advance a rehearsal',()=>{const s=initialState();s.rehearsal={id:'run',...simulationSettings(),status:'running',index:0,recordingIds:[]};advanceSimulation(s,{id:'B01',recordingId:'old'});assert.equal(s.rehearsal.index,0);assert.throws(()=>advanceSimulation(s,{id:'A02',simulationId:'run',recordingId:'wrong'}));assert.throws(()=>advanceSimulation(s,{id:'A01',simulationId:'another-run',recordingId:'wrong'}));});
+
+test('unified prompt-open deadline survives delayed permission, reload and contradictory answer start',()=>{
+ const active={timingMode:'unified',openedAt:1000,answerStartedAt:1000,preparationSeconds:0,responseSeconds:480,recorderOwner:'desktop'};
+ assert.equal(recordingDeadline(active),481000);assert.equal(recordingDeadline({...active,answerStartedAt:90000}),481000);
+ assert.equal(recordingDeadline(JSON.parse(JSON.stringify(active))),481000);assert.equal(ownsRecording(active,'phone'),false);assert.equal(ownsRecording(active,'desktop'),true);
+ const run={recorderOwner:'desktop'};assert.equal(ownsRecording(run,'phone'),false);assert.equal(ownsRecording(run,'desktop'),true);assert.equal(ownsRecording({status:'running'},'phone'),true,'legacy ownerless run remains usable');
+});
