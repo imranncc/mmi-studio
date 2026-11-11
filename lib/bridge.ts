@@ -48,3 +48,51 @@ export async function conversationMessages(userId:string){
   }}
  return messages.sort((a,b)=>a.created_at-b.created_at||a.id.localeCompare(b.id));
 }
+export async function validJob(job:any){
+ if(!job||jobExpired(job))throw new AppError(409,'This request expired. Your recording is safe; retry the operation.');
+ const data=await load(job.user_id),q=JSON.parse(job.request);
+ if(!data.state.aiConsent||protectedNow(data.state,data.attempts)||!policyMatches(q,data.state,data.revision,job.state_revision))throw new AppError(409,'Your privacy settings or independent-practice stage changed. Retry after this recording block.');
+ if(q.action!=='chat'){
+  const a=data.attempts.find(a=>a.id===q.attempt);
+  if(!a||!feedbackOpen(data.state,data.attempts,a)||a.transcript!==q.originalTranscript)throw new AppError(409,'This response changed while the request was running.');
+ }else{
+  if(q.attempt){const a=data.attempts.find(a=>a.id===q.attempt);if(!a||!feedbackOpen(data.state,data.attempts,a))throw new AppError(409,'The attached response is no longer available to the tutor.');}
+  for(const [id,version]of Object.entries(q.transcriptVersions||{})){const a=data.attempts.find(a=>a.id===id);if(!a?.transcript||!feedbackOpen(data.state,data.attempts,a)||await textVersion(a.transcript)!==version)throw new AppError(409,'A transcript used by this reply changed. Retry with its current wording.');}
+ }
+ return {...data,q};
+}
+export async function completeJob(job:any,text:string,retries=0):Promise<any>{
+ if(job.status==='done')return JSON.parse(job.result);
+ if(job.status!=='running')throw new AppError(409,'This operation is no longer running.');
+ const {q,attempts,revision}=await validJob(job);
+ if(typeof text!=='string'||!text.trim()||text.length>120000)throw new AppError(400,'The Mac returned an incomplete response.');
+ const db=bindings().DB,now=Date.now(),key=crypto.randomUUID();let result:any,extra='',extraArgs:any[]=[];const writes:any[]=[];
+ const guard="EXISTS (SELECT 1 FROM coach_jobs WHERE id=? AND completion_key=?) AND EXISTS (SELECT 1 FROM sessions WHERE user_id=? AND revision=? AND json_extract(state,'$.aiConsent')=1)";
+ const args=[job.id,key,job.user_id,revision];
+ if(q.action==='chat'){
+  result={text,sources:q.sources,provider:'Configured tutor'};
+  writes.push(db.prepare(`INSERT OR IGNORE INTO messages(id,user_id,role,content,created_at) SELECT ?,?,?,?,? WHERE ${guard}`).bind(job.id+':user',job.user_id,'user',q.message,job.created_at,...args));
+  writes.push(db.prepare(`INSERT OR IGNORE INTO messages(id,user_id,role,content,created_at) SELECT ?,?,?,?,? WHERE ${guard}`).bind(job.id+':assistant',job.user_id,'assistant',text,now,...args));
+ }else{
+  const a=attempts.find(a=>a.id===q.attempt)!;
+  const column=q.action==='transcribe'?'transcript':'feedback';
+  let value=text;
+  if(q.action==='feedback'){
+   try{value=JSON.stringify(parseContentFeedback(text,a.transcript,'Configured tutor'));}
+   catch{throw new AppError(400,'The reviewer did not return feedback grounded in your transcript. No rating was saved. Retry the content review.');}
+  }
+  result=q.action==='transcribe'?{transcript:text}:{feedback:JSON.parse(value)};
+  extra=` AND EXISTS (SELECT 1 FROM attempts WHERE id=? AND user_id=? AND ${column} IS NULL AND transcript IS ?)`;extraArgs=[a.id,job.user_id,q.originalTranscript];
+  writes.push(db.prepare(`UPDATE attempts SET ${column}=? WHERE id=? AND user_id=? AND ${column} IS NULL AND ${guard}`).bind(value,a.id,job.user_id,...args));
+ }
+ const results=await db.batch([db.prepare("UPDATE coach_jobs SET status='done',result=?,completion_key=?,updated_at=?,payload=NULL WHERE id=? AND status='running' AND lease=? AND EXISTS (SELECT 1 FROM sessions WHERE user_id=? AND revision=? AND json_extract(state,'$.aiConsent')=1)"+extra).bind(JSON.stringify(result),key,now,job.id,job.lease,job.user_id,revision,...extraArgs),...writes]);
+ if(!results[0].meta.changes){
+  const saved:any=await db.prepare('SELECT * FROM coach_jobs WHERE id=?').bind(job.id).first();
+  if(saved?.result)return JSON.parse(saved.result);
+  // A harmless lesson save may race the transaction. Revalidate privacy and
+  // source snapshots before trying a fresh current revision; never replay AI.
+  if(saved?.status==='running'&&saved.lease===job.lease&&retries<2)return completeJob(saved,text,retries+1);
+  throw new AppError(409,'Your progress changed before this result could be saved. Retry from the conversation.');
+ }
+ return result;
+}
