@@ -8,3 +8,17 @@ const worker=(body,status=200,extra={})=>call(body,'/api/tutor-host',status,{'X-
 const chat=(message='LOCAL QA transport only')=>({action:'chat',message,requestId:crypto.randomUUID()});
 await call({action:'consent',value:true},'/api/studio');
 await worker({action:'heartbeat',status:'ready'});
+const message='How can a fictional library helper listen better?';
+const q=await call(chat(message));
+const {job}=await worker({action:'claim'});
+assert.equal(job.id,q.job);
+assert.ok(JSON.stringify(job).includes(message));
+const text='Ask a clarifying question before offering a suggestion.';
+const reply={action:'complete',job:q.job,lease:job.lease,text};
+await worker(reply);
+await worker(reply);
+const messages=await call(null,'/api/studio?action=messages');
+assert.equal(messages.filter(m=>JSON.stringify(m).includes(text)).length,1);
+await call({action:'consent',value:false},'/api/studio');
+await call(chat(),'/api/coach',403);
+console.log('PASS simulated tutor conversation, replay and consent withdrawal');
