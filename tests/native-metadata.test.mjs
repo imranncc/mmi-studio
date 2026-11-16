@@ -40,3 +40,28 @@ test('valid native details are cached without overriding backend fields',async()
  assert.equal(result.aiReady,true);
  assert.equal(calls,1);
 });
+
+test('timed-out late replies cannot replace newer native metadata',async()=>{
+ let calls=0,resolveFirst;
+ const first=new Promise(resolve=>{resolveFirst=resolve;});
+ const merge=createNativeMetadataMerge(()=>++calls===1?first:Promise.resolve({platform:'iOS'}),{timeoutMs:5,refreshMs:0});
+ const server=response();
+ merge(server,true);
+ await new Promise(resolve=>setTimeout(resolve,10));
+ merge(server,true);
+ await settle();
+ resolveFirst({platform:'stale macOS'});
+ await settle();
+ assert.equal(merge(server,true).nativeConnection.platform,'iOS');
+ await settle();
+});
+
+test('web mode and conversation data do not request native metadata',async()=>{
+ let calls=0;
+ const merge=createNativeMetadataMerge(()=>{calls++;return {};});
+ const server=response(),conversation={messages:[],attempts:[]};
+ assert.equal(merge(server,false),server);
+ assert.equal(merge(conversation,true),conversation);
+ await settle();
+ assert.equal(calls,0);
+});
