@@ -13,3 +13,11 @@ for(const action of ['contract','audio']){
  assert.equal((await read(2,query)).status,404);
  assert.equal((await read(3,query)).status,401);
 }
+const invalid=await read(1,'audio&attempt='+id,{Range:'bytes=999999999-'});
+assert.equal(invalid.status,416);
+assert.match(invalid.headers.get('cache-control'),/no-store/);
+const other=await read(2,'export');
+assert.equal(other.status,200);
+assert.deepEqual((await other.json()).attempts,[]);
+assert.equal((await fetch(origin+'/demo/session?learner=1',{method:'POST',headers:{Origin:'https://foreign.invalid'}})).status,403);
+console.log('PASS recording ownership, export isolation, invalid ranges and session origin');
