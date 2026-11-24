@@ -21,3 +21,15 @@ assert.equal(other.status,200);
 assert.deepEqual((await other.json()).attempts,[]);
 assert.equal((await fetch(origin+'/demo/session?learner=1',{method:'POST',headers:{Origin:'https://foreign.invalid'}})).status,403);
 console.log('PASS recording ownership, export isolation, invalid ranges and session origin');
+async function progress(learner,status){
+ const r=await fetch(origin+'/mcp',{method:'POST',headers:{Cookie:'mmi_demo='+learner,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'get_learning_progress'}})});
+ assert.equal(r.status,status);
+ if(status===200)return JSON.parse((await r.json()).result.content[0].text);
+}
+await progress(3,401);
+const before=await progress(2,200);
+assert.deepEqual(await progress(2,200),before);
+assert.ok(!before.state.startedAt);
+assert.equal(before.next.kind,'welcome');
+assert.deepEqual(before.attempts,[]);
+console.log('PASS read-only progress leaves a new learner at the welcome screen');
