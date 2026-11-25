@@ -49,3 +49,5 @@ for(const a of d.attempts.filter(a=>/^E/.test(a.exercise_id)||a.exercise_id==='X
  d=await call({action:'listener-rating',id:a.id,task:3,communication:'clear',source:'self',evidence:note,heard:true});
 }
 assert.equal(d.exitResult.status,'meets');assert.equal(d.exitResult.reviewStatus,'self-rated provisional');
+const record=await call(null,'/api/studio?action=export');assert.equal(record.state.startedAt,clock);assert.ok(!JSON.stringify(record).includes('audio_key'));
+console.log('PASS: complete API sequence, 31 required responses, 18 drills including eight saved speaking drills, protected exit, mandatory break rejection, one reserve, rating provenance and final export. All records synthetic; breaks accelerated locally.');
