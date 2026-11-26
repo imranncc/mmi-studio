@@ -4,6 +4,7 @@ import XCTest
 
 final class ConfigurationTests: XCTestCase {
     let origin = URL(string: "https://studio.invalid")!
+    let id = "00000000-0000-4000-8000-000000000000"
     func testOriginAndBridge() {
         let site = StudioConfiguration(origin: origin)!
         XCTAssertTrue(site.trustedPage(URL(string:"https://studio.invalid:443/home")))
@@ -22,5 +23,14 @@ final class ConfigurationTests: XCTestCase {
         XCTAssertNil(local)
         #endif
         XCTAssertNil(StudioConfiguration(origin: URL(string:"http://example.invalid:5173")!))
+    }
+    func testUnambiguousAudio() {
+        let site = StudioConfiguration(origin:origin)!
+        let pair = "action=audio&attempt="+id
+        XCTAssertNoThrow(try site.recordingURL("/api/studio?"+pair))
+        for query in [pair+"&action=bad","action=bad&"+pair,pair+"&attempt=bad","attempt=bad&"+pair,pair+"&%61ttempt="+id,"action=audio&attempt=bad",pair+"#extra"] {
+            XCTAssertThrowsError(try site.recordingURL("/api/studio?"+query))
+        }
+        XCTAssertThrowsError(try site.recordingURL("//other.invalid/api/studio?"+pair))
     }
 }
