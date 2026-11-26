@@ -24,6 +24,13 @@ test('a truncated or interrupted download cannot be sent to transcription',async
 test('small audio downloads preserve every byte without requiring a length header',async()=>{
  await fixture(async file=>{assert.equal(await saveRecordingDownload(new Response(stream(257,71)),file),257);assert.deepEqual(new Uint8Array(await readFile(file)),new Uint8Array(257).fill(7));});
 });
+test('opening a duplicate destination preserves the existing bytes',async()=>{
+ await fixture(async file=>{
+  await saveRecordingDownload(new Response(new Uint8Array([5,8])),file)
+  await assert.rejects(saveRecordingDownload(new Response(new Uint8Array([1,2])),file),{code:'EEXIST'})
+  assert.deepEqual([...await readFile(file)],[5,8])
+ })
+})
 test('short writes drain the chunk and stalled writes abort it',async()=>{
  const bytes=Buffer.from('a complete sample')
  const saved=[]
