@@ -50,6 +50,14 @@ struct ConnectionView: View {
             if model.invalidPort {
                 Text("Set MMI_PORT to a port from 1024 to 65535 and reopen the app. Offline practice remains available.")
             }
+            if model.site != nil {
+                Button(model.connected ? "Return to offline practice" : "Open the local web preview") {
+                    model.connected.toggle()
+                    model.error = nil
+                    dismiss()
+                }
+                Text("Switching resets the page. Start the companion web demo on this device before connecting.").font(.callout)
+            }
             Button("Done") { dismiss() }
         }.padding(28)
     }
