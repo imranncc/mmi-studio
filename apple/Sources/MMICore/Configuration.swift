@@ -16,4 +16,10 @@ public struct StudioConfiguration {
         }
         self.origin = origin
     }
+
+    public func trustedPage(_ url: URL?) -> Bool {
+        guard let url, url.user == nil, url.password == nil else { return false }
+        return url.scheme == origin.scheme && url.host?.lowercased() == origin.host?.lowercased()
+            && (url.port ?? 443) == (origin.port ?? 443)
+    }
 }
