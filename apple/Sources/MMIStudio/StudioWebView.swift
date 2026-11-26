@@ -204,6 +204,11 @@ struct StudioWebView: UIViewRepresentable {
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         active.removeValue(forKey: ObjectIdentifier(download))
         let failed = destinations.removeValue(forKey: ObjectIdentifier(download))
+        #if os(iOS)
+        if let failed { try? FileManager.default.removeItem(at: failed.deletingLastPathComponent()) }
+        #else
+        _ = failed
+        #endif
         model.error = "The export did not finish. Retry from the original recording or progress page." }
     #if os(macOS)
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
