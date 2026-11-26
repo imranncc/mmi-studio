@@ -53,8 +53,16 @@ struct StudioWebView: UIViewRepresentable {
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard view === model.webView, let target = action.request.url else { decisionHandler(.cancel); return }
         let trusted = authorized(action.sourceFrame, view)
+        if target.absoluteString == "about:blank", action.targetFrame?.isMainFrame == false, trusted {
+            decisionHandler(.allow); return
+        }
         guard allowed(target) else {
             decisionHandler(.cancel)
+            return
+        }
+        if action.targetFrame == nil, trusted, model.site?.isSignIn(target) == true {
+            decisionHandler(.cancel)
+            view.load(action.request)
             return
         }
         decisionHandler(action.targetFrame?.isMainFrame == true ? .allow : .cancel)
