@@ -35,7 +35,7 @@ struct StudioWebView: UIViewRepresentable {
           })});
           let hidden=false;
           function visibility(next) {
-            if(next)window.dispatchEvent(new Event('mmi-native-background'));
+            if(next&&!hidden)window.dispatchEvent(new Event('mmi-native-background'));
             hidden=next;
           }
           window.addEventListener('mmi-app-hidden',()=>visibility(true));
