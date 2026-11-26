@@ -18,3 +18,11 @@ test('transcription process startup failure settles and clears deadline',async()
  const c=child(),result=runTranscription('python',[],{spawnProcess:()=>c});c.emit('error',new Error('ENOENT'));
  await assert.rejects(result,/could not start/);
 });
+test('every UTF-8 split preserves the same transcript',async()=>{
+ const text='café 東京', bytes=Buffer.from(JSON.stringify({text}))
+ for(let i=1;i<bytes.length;i++){
+  const c=child(),result=runTranscription('fixture',[],{spawnProcess:()=>c})
+  c.stdout.emit('data',bytes.subarray(0,i));c.stdout.emit('data',bytes.subarray(i));c.emit('close',0)
+  assert.equal(await result,text)
+ }
+})
