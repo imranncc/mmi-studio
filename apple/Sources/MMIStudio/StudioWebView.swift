@@ -22,6 +22,7 @@ struct StudioWebView: UIViewRepresentable {
 
 @MainActor final class StudioWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, WKDownloadDelegate {
     let model: StudioModel
+    private var destinations: [ObjectIdentifier: URL] = [:]
     private var responseSourceTrusted = false
     private var active: [ObjectIdentifier: WKDownload] = [:]
     init(model: StudioModel) { self.model = model }
@@ -68,6 +69,7 @@ struct StudioWebView: UIViewRepresentable {
         view.stopLoading()
         for download in active.values { download.delegate = nil; download.cancel { _ in } }
         active.removeAll()
+        destinations.removeAll()
         if model.webView === view { model.webView = nil }
         view.configuration.userContentController.removeAllUserScripts()
         view.configuration.userContentController.removeScriptMessageHandler(forName: "mmi", contentWorld: .page)
@@ -123,7 +125,9 @@ struct StudioWebView: UIViewRepresentable {
             return
         }
         if action.targetFrame?.isMainFrame == true { responseSourceTrusted = trusted }
-        decisionHandler(action.targetFrame?.isMainFrame == true ? .allow : .cancel)
+        if action.shouldPerformDownload {
+            decisionHandler(authorized(action.sourceFrame, view) ? .download : .cancel)
+        } else { decisionHandler(action.targetFrame?.isMainFrame == true ? .allow : .cancel) }
     }
     func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         guard view === model.webView, response.isForMainFrame, allowed(response.response.url) else { decisionHandler(.cancel); return }
@@ -165,9 +169,32 @@ struct StudioWebView: UIViewRepresentable {
         decisionHandler(.cancel)
     }
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
-        active.removeValue(forKey: ObjectIdentifier(download))
+        guard active[ObjectIdentifier(download)] != nil, model.connected, allowed(response.url),
+              NavigationPolicy.exportType(response.mimeType) else {
+            active.removeValue(forKey: ObjectIdentifier(download))
+            completionHandler(nil); return
+        }
+        let filename = NavigationPolicy.exportName(suggestedFilename)
+        #if os(macOS)
+        let panel = NSSavePanel(); panel.nameFieldStringValue = filename
+        panel.begin { result in
+            let url = result == .OK && self.active[ObjectIdentifier(download)] != nil ? panel.url : nil
+            if url == nil { self.active.removeValue(forKey: ObjectIdentifier(download)) }
+            if let url { self.destinations[ObjectIdentifier(download)] = url }
+            completionHandler(url)
+        }
+        #else
         completionHandler(nil)
+        #endif
     }
+    func downloadDidFinish(_ download: WKDownload) {
+        active.removeValue(forKey: ObjectIdentifier(download))
+        let url = destinations.removeValue(forKey: ObjectIdentifier(download))
+    }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        active.removeValue(forKey: ObjectIdentifier(download))
+        let failed = destinations.removeValue(forKey: ObjectIdentifier(download))
+        model.error = "The export did not finish. Retry from the original recording or progress page." }
     #if os(macOS)
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
         guard authorized(frame, webView) else { completionHandler(nil); return }
