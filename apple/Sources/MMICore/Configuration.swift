@@ -1,5 +1,6 @@
 import Foundation
 
+public enum StudioError: Error { case invalidRecording }
 public struct StudioConfiguration {
     public let origin: URL
     public init?(origin: URL) {
@@ -21,5 +22,16 @@ public struct StudioConfiguration {
         guard let url, url.user == nil, url.password == nil else { return false }
         return url.scheme == origin.scheme && url.host?.lowercased() == origin.host?.lowercased()
             && (url.port ?? 443) == (origin.port ?? 443)
+    }
+
+    public func recordingURL(_ path: String) throws -> URL {
+        guard path.hasPrefix("/api/studio?"),
+              let url = URL(string: path, relativeTo: origin)?.absoluteURL,
+              trustedPage(url), url.fragment == nil,
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              items.count == 2, items.first(where: { $0.name == "action" })?.value == "audio",
+              let id = items.first(where: { $0.name == "attempt" })?.value,
+              UUID(uuidString: id) != nil else { throw StudioError.invalidRecording }
+        return url
     }
 }
