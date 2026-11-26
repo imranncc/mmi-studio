@@ -29,7 +29,7 @@ import MMICore
     func reloadStudio() {
         guard let view = webView else { return }
         if connected, let site {
-            if view.url == site.origin { view.reload() }
+            if let url = view.url, site.reloadTarget(url) == url { view.reload() }
             else { view.load(URLRequest(url: site.origin)) }
         } else if let page = Self.fixture {
             view.loadFileURL(page, allowingReadAccessTo: page)
