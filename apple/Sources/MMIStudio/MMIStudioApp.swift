@@ -5,6 +5,7 @@ import MMICore
     var body: some Scene { WindowGroup { PracticeWindow() } }
 }
 private struct PracticeWindow: View {
+    @AccessibilityFocusState private var tutorFocus: Bool
     @StateObject private var model = StudioModel()
     var body: some View {
             VStack(spacing: 0) {
@@ -14,6 +15,7 @@ private struct PracticeWindow: View {
                     Spacer()
                     if model.loading { ProgressView().controlSize(.small) }
                     Button { model.showConnection = true } label: { Label("Tutor", systemImage: "person.crop.circle") }
+                        .accessibilityFocused($tutorFocus).buttonStyle(.bordered).help("Open practice settings")
                     Menu {
                         
                         Button("Reload studio") { model.reloadStudio() }
@@ -31,7 +33,7 @@ private struct PracticeWindow: View {
                 StudioWebView(model: model).id(model.connected)
             }
             .background(Color.studioCream).tint(Color.studioGreen)
-            .sheet(isPresented: $model.showConnection) { ConnectionView(model: model) }
+            .sheet(isPresented: $model.showConnection, onDismiss: { tutorFocus = true }) { ConnectionView(model: model) }
             #if os(macOS)
             .frame(minWidth: 900, minHeight: 650)
             #endif
