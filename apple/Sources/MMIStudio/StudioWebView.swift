@@ -33,6 +33,16 @@ struct StudioWebView: UIViewRepresentable {
           Object.defineProperty(window, 'mmiNative', {value:Object.freeze({
             call:body=>window.webkit.messageHandlers.mmi.postMessage(body)
           })});
+          let hidden=false;
+          function visibility(next) {
+            if(next)window.dispatchEvent(new Event('mmi-native-background'));
+            hidden=next;
+          }
+          window.addEventListener('mmi-app-hidden',()=>visibility(true));
+          window.addEventListener('mmi-app-visible',()=>visibility(document.hidden));
+          document.addEventListener('visibilitychange',()=>{
+            visibility(document.hidden);
+          });
         }
         """
         if model.connected {

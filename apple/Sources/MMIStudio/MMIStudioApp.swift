@@ -6,6 +6,7 @@ import MMICore
 }
 private struct PracticeWindow: View {
     @AccessibilityFocusState private var tutorFocus: Bool
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = StudioModel()
     var body: some View {
             VStack(spacing: 0) {
@@ -31,6 +32,10 @@ private struct PracticeWindow: View {
                     }.padding(12).background(Color.orange.opacity(0.12))
                 }
                 StudioWebView(model: model).id(model.connected)
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase != .inactive else { return }
+                model.setBackground(phase == .background)
             }
             .background(Color.studioCream).tint(Color.studioGreen)
             .sheet(isPresented: $model.showConnection, onDismiss: { tutorFocus = true }) { ConnectionView(model: model) }
