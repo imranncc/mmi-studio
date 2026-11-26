@@ -8,5 +8,6 @@ let package = Package(
         .target(name: "MMICore"),
         .executableTarget(name: "MMIStudio", dependencies: ["MMICore"], resources: [.copy("Studio.html")]),
         .testTarget(name: "MMICoreTests", dependencies: ["MMICore"]),
+        .testTarget(name: "StudioTests", dependencies: ["MMIStudio"])
     ]
 )
