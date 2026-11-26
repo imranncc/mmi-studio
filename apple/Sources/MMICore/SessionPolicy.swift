@@ -24,3 +24,11 @@ public extension StudioConfiguration {
     }
 
 }
+
+public extension NavigationPolicy {
+    static func externalLink(_ url: URL?, userAction: Bool, trusted: Bool) -> Bool {
+        guard userAction, trusted, let url, url.scheme == "https", url.host != nil,
+              url.user == nil, url.password == nil else { return false }
+        return true
+    }
+}
