@@ -20,6 +20,7 @@ private struct PracticeWindow: View {
                     Menu {
                         
                         Button("Reload studio") { model.reloadStudio() }
+                        Text("Keep the app open during a recording.")
                     } label: { Image(systemName: "ellipsis.circle").font(.title3) }.menuStyle(.borderlessButton)
                 }.padding(.horizontal, 18).padding(.vertical, 9).background(Color.studioCream)
                 if let error = model.error, !model.showConnection {
