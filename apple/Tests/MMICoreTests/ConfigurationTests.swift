@@ -36,4 +36,10 @@ final class ConfigurationTests: XCTestCase {
         }
         XCTAssertThrowsError(try site.recordingURL("//other.invalid/api/studio?"+pair))
     }
+    func testNames() {
+        XCTAssertEqual(NavigationPolicy.exportName("../folder/report.json"),"report.json")
+        for value in ["", "..", ".private.json", "script.command"] {
+            XCTAssertEqual(NavigationPolicy.exportName(value),"practice-export")
+        }
+    }
 }
