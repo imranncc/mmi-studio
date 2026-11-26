@@ -14,4 +14,13 @@ final class ConfigurationTests: XCTestCase {
         components.user = "fixture"
         XCTAssertFalse(site.trustedPage(components.url))
     }
+    func testLoopback() {
+        let local = StudioConfiguration(origin: URL(string:"http://127.0.0.1:5173")!)
+        #if DEBUG
+        XCTAssertNotNil(local)
+        #else
+        XCTAssertNil(local)
+        #endif
+        XCTAssertNil(StudioConfiguration(origin: URL(string:"http://example.invalid:5173")!))
+    }
 }
