@@ -43,3 +43,24 @@ public extension NavigationPolicy {
                 "audio/x-m4a", "video/webm", "video/mp4"].contains(mime)
     }
 }
+
+public struct ExportQueue {
+    private var urls: [URL] = []
+    public init() {}
+    public var current: URL? { urls.first }
+    public mutating func add(_ url: URL) {
+        if urls.isEmpty { urls.append(url) }
+    }
+    public mutating func release(_ url: URL) {
+        guard current == url else { return }
+        urls.removeFirst()
+        let parent = url.deletingLastPathComponent()
+        if parent.lastPathComponent.hasPrefix("mmi-export-") &&
+            parent.deletingLastPathComponent().standardizedFileURL.path == FileManager.default.temporaryDirectory.standardizedFileURL.path {
+            try? FileManager.default.removeItem(at: parent)
+        }
+    }
+    public mutating func clear() {
+        while let url = current { release(url) }
+    }
+}
