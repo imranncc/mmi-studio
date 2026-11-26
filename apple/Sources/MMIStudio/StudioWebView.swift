@@ -141,4 +141,11 @@ struct StudioWebView: UIViewRepresentable {
                                              scheme: origin.protocol, host: origin.host, port: origin.port) == true
         decisionHandler(matches && authorized(frame, view) ? .prompt : .deny)
     }
+    #if os(macOS)
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        guard authorized(frame, webView) else { completionHandler(nil); return }
+        let panel = NSOpenPanel(); panel.allowsMultipleSelection = parameters.allowsMultipleSelection; panel.canChooseDirectories = false
+        panel.begin { completionHandler($0 == .OK && self.authorized(frame, webView) ? panel.urls : nil) }
+    }
+    #endif
 }
