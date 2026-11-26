@@ -14,4 +14,15 @@ final class SessionTests: XCTestCase {
         XCTAssertNil(StudioConfiguration.preview(port: "5173"))
         #endif
     }
+    func testLessonAndSignInReload() {
+        let site = StudioConfiguration(origin:home)!
+        let lesson = home.appendingPathComponent("lesson")
+        XCTAssertEqual(site.reloadTarget(lesson),lesson)
+        for path in ["login","sign-in","auth/callback","oauth"] {
+            let redirect = home.appendingPathComponent(path)
+            XCTAssertTrue(site.isSignIn(redirect))
+            XCTAssertEqual(site.reloadTarget(redirect),home)
+        }
+        XCTAssertEqual(site.reloadTarget(URL(string:"https://other.invalid")),home)
+    }
 }

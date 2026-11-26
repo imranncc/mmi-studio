@@ -12,4 +12,15 @@ public extension StudioConfiguration {
         #endif
     }
 
+    func reloadTarget(_ current: URL?) -> URL {
+        guard let current, trustedPage(current), !isSignIn(current) else { return origin }
+        return current
+    }
+
+    func isSignIn(_ url: URL) -> Bool {
+        guard trustedPage(url) else { return false }
+        let first = url.pathComponents.dropFirst().first?.lowercased() ?? ""
+        return ["login", "signin", "sign-in", "auth", "oauth", "callback"].contains(first)
+    }
+
 }
