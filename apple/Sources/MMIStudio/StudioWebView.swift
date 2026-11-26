@@ -27,6 +27,10 @@ struct StudioWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        #if os(iOS)
+        config.allowsInlineMediaPlayback = true
+        #endif
+        config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "mmi")
         let script = """
         if (window === window.top) {
