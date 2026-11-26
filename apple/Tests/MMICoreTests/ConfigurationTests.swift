@@ -1,0 +1,17 @@
+import Foundation
+import XCTest
+@testable import MMICore
+
+final class ConfigurationTests: XCTestCase {
+    let origin = URL(string: "https://studio.invalid")!
+    func testOriginAndBridge() {
+        let site = StudioConfiguration(origin: origin)!
+        XCTAssertTrue(site.trustedPage(URL(string:"https://studio.invalid:443/home")))
+        for url in ["http://studio.invalid", "https://studio.invalid:444", "https://other.invalid"] {
+            XCTAssertFalse(site.trustedPage(URL(string:url)))
+        }
+        var components = URLComponents(url: origin, resolvingAgainstBaseURL: false)!
+        components.user = "fixture"
+        XCTAssertFalse(site.trustedPage(components.url))
+    }
+}
