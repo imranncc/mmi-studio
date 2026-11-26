@@ -21,3 +21,9 @@ for p in root.rglob('*'):
             i+=12+size
         if i!=len(raw):sys.exit('Invalid length '+rel)
     elif marker.search(raw.decode()):sys.exit('Review sensitive value in '+rel)
+catalog=root/'Resources/Assets.xcassets/AppIcon.appiconset'
+images=json.loads((catalog/'Contents.json').read_text())['images']
+for image in images:
+    dim=int(image['size'].split('x')[0])*int(image.get('scale','1x')[0])
+    if struct.unpack('>II',(catalog/image['filename']).read_bytes()[16:24])!=(dim,dim):sys.exit('Wrong icon dimensions')
+print('Checked',count,'files and',len(images),'icon entries')
