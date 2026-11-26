@@ -34,6 +34,9 @@ final class WebViewTests: XCTestCase {
         coordinator.webViewWebContentProcessDidTerminate(view)
         XCTAssertFalse(model.loading)
         XCTAssertNotNil(model.error)
+        let marker = NSError(domain:"Synthetic",code:7,userInfo:[NSLocalizedDescriptionKey:"PRIVATE_MARKER"])
+        coordinator.webView(view,didFail:nil,withError:marker)
+        XCTAssertFalse(model.error?.contains("PRIVATE_MARKER") ?? true)
     }
 
     @MainActor
