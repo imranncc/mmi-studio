@@ -117,6 +117,14 @@ final class WebViewTests: XCTestCase {
         let settings = try await bridge("settings")
         XCTAssertEqual(settings["opened"] as? Bool,true)
         XCTAssertTrue(model.showConnection)
+        let result = try await view.evaluateJavaScript("""
+        window.hits=0; window.deadline=42;
+        window.addEventListener('mmi-native-background',()=>window.hits++);
+        Object.defineProperty(document,'hidden',{configurable:true,value:false});
+        for(const e of ['hidden','hidden','visible','hidden'])window.dispatchEvent(new Event('mmi-app-'+e));
+        [window.hits,window.deadline]
+        """)
+        XCTAssertEqual(result as? [Int],[2,42])
     }
     #endif
 }
