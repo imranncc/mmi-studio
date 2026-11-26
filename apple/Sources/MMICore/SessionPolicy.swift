@@ -23,6 +23,12 @@ public extension StudioConfiguration {
         return ["login", "signin", "sign-in", "auth", "oauth", "callback"].contains(first)
     }
 
+    func canCapture(main: Bool, sender: URL?, current: URL?, scheme: String,
+                    host: String, port: Int) -> Bool {
+        NavigationPolicy.canBridge(main: main, sender: sender, current: current, site: self)
+            && origin.scheme == scheme && origin.host?.lowercased() == host.lowercased()
+            && (origin.port ?? 443) == (port == 0 ? 443 : port)
+    }
 }
 
 public extension NavigationPolicy {
