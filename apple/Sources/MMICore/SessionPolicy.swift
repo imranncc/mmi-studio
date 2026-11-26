@@ -49,7 +49,7 @@ public struct ExportQueue {
     public init() {}
     public var current: URL? { urls.first }
     public mutating func add(_ url: URL) {
-        if urls.isEmpty { urls.append(url) }
+        if !urls.contains(url) { urls.append(url) }
     }
     public mutating func release(_ url: URL) {
         guard current == url else { return }
