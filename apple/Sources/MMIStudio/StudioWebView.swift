@@ -1,0 +1,71 @@
+import SwiftUI
+import WebKit
+import MMICore
+
+#if os(macOS)
+struct StudioWebView: NSViewRepresentable {
+    @ObservedObject var model: StudioModel
+    func makeCoordinator() -> StudioWebCoordinator { StudioWebCoordinator(model: model) }
+    func makeNSView(context: Context) -> WKWebView { context.coordinator.makeWebView() }
+    static func dismantleNSView(_ view: WKWebView, coordinator: StudioWebCoordinator) { coordinator.detach(view) }
+    func updateNSView(_ view: WKWebView, context: Context) {}
+}
+#else
+struct StudioWebView: UIViewRepresentable {
+    @ObservedObject var model: StudioModel
+    func makeCoordinator() -> StudioWebCoordinator { StudioWebCoordinator(model: model) }
+    func makeUIView(context: Context) -> WKWebView { context.coordinator.makeWebView() }
+    static func dismantleUIView(_ view: WKWebView, coordinator: StudioWebCoordinator) { coordinator.detach(view) }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}
+#endif
+
+@MainActor final class StudioWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    let model: StudioModel
+    init(model: StudioModel) { self.model = model }
+    func makeWebView(load: Bool = true) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        let view = WKWebView(frame: .zero, configuration: config)
+        view.navigationDelegate = self
+        view.uiDelegate = self
+        model.webView = view
+        guard load else { return view }
+        Task { @MainActor [weak view] in
+            if let view, view === model.webView { model.reloadStudio() }
+        }
+        return view
+    }
+    func detach(_ view: WKWebView) {
+        view.stopLoading()
+        if model.webView === view { model.webView = nil }
+        view.navigationDelegate = nil
+        view.uiDelegate = nil
+    }
+    func authorized(_ frame: WKFrameInfo, _ view: WKWebView?) -> Bool {
+        return false
+    }
+    private func allowed(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        if !model.connected { return url.isFileURL && url.standardizedFileURL == StudioModel.fixture?.standardizedFileURL }
+        guard let site = model.site else { return false }
+        return site.trustedPage(url)
+    }
+    func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard view === model.webView, let target = action.request.url else { decisionHandler(.cancel); return }
+        let trusted = authorized(action.sourceFrame, view)
+        guard allowed(target) else {
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(action.targetFrame?.isMainFrame == true ? .allow : .cancel)
+    }
+    func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        guard view === model.webView, response.isForMainFrame, allowed(response.response.url) else { decisionHandler(.cancel); return }
+        decisionHandler(response.canShowMIMEType ? .allow : .cancel)
+    }
+    func webView(_ view: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard view === model.webView else { return }
+        model.loading = true; model.error = nil
+    }
+    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) { if view === model.webView { model.loading = false } }
+}

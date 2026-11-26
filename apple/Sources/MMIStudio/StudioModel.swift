@@ -1,0 +1,60 @@
+import SwiftUI
+import WebKit
+import MMICore
+
+@MainActor final class StudioModel: ObservableObject {
+    @Published var showConnection = false
+    @Published var loading = true
+    @Published var error: String?
+    @Published var connected = false
+    weak var webView: WKWebView?
+
+    static var fixture: URL? {
+        #if SWIFT_PACKAGE
+        Bundle.main.url(forResource: "Studio", withExtension: "html") ?? Bundle.module.url(forResource: "Studio", withExtension: "html")
+        #else
+        Bundle.main.url(forResource: "Studio", withExtension: "html")
+        #endif
+    }
+    var site: StudioConfiguration? {
+        StudioConfiguration.preview(port: ProcessInfo.processInfo.environment["MMI_PORT"] ?? "5173")
+    }
+    var invalidPort: Bool {
+        #if DEBUG
+        site == nil
+        #else
+        false
+        #endif
+    }
+    func reloadStudio() {
+        guard let view = webView else { return }
+        if connected, let site {
+            if view.url == site.origin { view.reload() }
+            else { view.load(URLRequest(url: site.origin)) }
+        } else if let page = Self.fixture {
+            view.loadFileURL(page, allowingReadAccessTo: page)
+        } else {
+            loading = false
+            error = "The practice page is missing from this build."
+        }
+    }
+}
+
+struct ConnectionView: View {
+    @ObservedObject var model: StudioModel
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Practice settings").font(.title.bold())
+            Text(model.connected ? "Local web preview selected" : "Offline practice")
+            if model.invalidPort {
+                Text("Set MMI_PORT to a port from 1024 to 65535 and reopen the app. Offline practice remains available.")
+            }
+            Button("Done") { dismiss() }
+        }.padding(28)
+    }
+}
+extension Color {
+    static let studioCream = Color(red: 0.98, green: 0.97, blue: 0.94)
+    static let studioGreen = Color(red: 0.12, green: 0.38, blue: 0.27)
+}

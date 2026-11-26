@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Library practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f2;color:#173e38;font:17px/1.5 system-ui}main{max-width:690px;margin:auto;padding:7vh 20px}small{font-weight:700;letter-spacing:.09em}h1{font-size:clamp(29px,6vw,47px);line-height:1.12;letter-spacing:-.04em}section{background:white;border-radius:22px;padding:clamp(16px,5vw,32px)}button{background:#175b4d;border-radius:14px;color:white;border:none;padding:14px 18px;font:inherit;cursor:pointer;margin:6px 0;width:100%;text-align:left}button:focus-visible{outline:3px solid #bc6e22;outline-offset:2px}button:disabled{opacity:.55}#reset{background:transparent;color:#175b4d;text-decoration:underline;text-align:center}output{display:block;background:#ecf5ef;border-radius:12px;margin-top:12px;padding:16px}output:empty{display:none}#clock{float:right;font-variant-numeric:tabular-nums}
+</style>
+<main><small>FICTIONAL STATION · 01</small><strong id="clock">01:00</strong>
+<h1>Two readers, one book</h1>
+<section>
+<p id="prompt">Practise resolving a disagreement at a library. Choose an opening response within one minute. Feedback is scripted and stays on this device.</p>
+<button id="start">Start practice →</button>
+<div id="choices" hidden>
+<button>Give the book to the first person in line.</button>
+<button>Ask each reader what they need before deciding.</button>
+<button>Ask both readers to come back tomorrow.</button>
+</div>
+<output id="result" aria-live="polite"></output>
+</section><button id="reset" hidden>Try again</button>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const feedback=['A queue is predictable. Check whether either reader already has a reservation before applying that rule.','You made room for both perspectives. Next, verify the reservation and offer a concrete alternative to the other reader.','A delay can leave both people without help. Check for another edition or a nearby copy before asking them to return.']
+let deadline=0,timer
+function finish(text){
+ clearInterval(timer);deadline=0
+ el('choices').hidden=true;el('reset').hidden=false;el('result').textContent=text
+ el('reset').focus()
+}
+function tick(){
+ if(!deadline)return
+ const left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+ el('clock').textContent=left===60?'01:00':'00:'+String(left).padStart(2,'0')
+ if(!left)finish('Time is up. Consider what information you need before deciding.')
+}
+el('start').onclick=()=>{
+ el('start').hidden=true;el('choices').hidden=false
+ el('prompt').textContent='Two readers both say they reserved the library’s last available copy. One has a deadline tonight. What would you do first?'
+ deadline=Date.now()+60000;timer=setInterval(tick,250);el('choices').firstElementChild.focus()
+}
+el('choices').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{tick();if(deadline)finish(feedback[i])})
+document.addEventListener('visibilitychange',tick)
+el('reset').onclick=()=>location.reload()
+</script></html>
