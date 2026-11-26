@@ -32,4 +32,13 @@ final class SessionTests: XCTestCase {
         XCTAssertFalse(NavigationPolicy.externalLink(link,userAction:true,trusted:false))
         XCTAssertFalse(NavigationPolicy.externalLink(URL(string:"custom:bad"),userAction:true,trusted:true))
     }
+    func testOriginAndFrameBeforePrompt() {
+        let site = StudioConfiguration(origin:home)!
+        func allowed(_ main: Bool, _ port: Int) -> Bool {
+            site.canCapture(main:main,sender:home,current:home,scheme:"https",host:"studio.invalid",port:port)
+        }
+        XCTAssertTrue(allowed(true,443))
+        XCTAssertFalse(allowed(true,8443))
+        XCTAssertFalse(allowed(false,443))
+    }
 }

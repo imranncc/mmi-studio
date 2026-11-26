@@ -132,4 +132,9 @@ struct StudioWebView: UIViewRepresentable {
         if view === model.webView && (error as NSError).code != NSURLErrorCancelled { failed() }
     }
     func webViewWebContentProcessDidTerminate(_ view: WKWebView) { if view === model.webView { failed() } }
+    func webView(_ view: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        let matches = model.site?.canCapture(main: frame.isMainFrame, sender: frame.request.url, current: view.url,
+                                             scheme: origin.protocol, host: origin.host, port: origin.port) == true
+        decisionHandler(matches && authorized(frame, view) ? .prompt : .deny)
+    }
 }
