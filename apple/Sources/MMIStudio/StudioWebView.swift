@@ -20,13 +20,24 @@ struct StudioWebView: UIViewRepresentable {
 }
 #endif
 
-@MainActor final class StudioWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+@MainActor final class StudioWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
     let model: StudioModel
     init(model: StudioModel) { self.model = model }
     func makeWebView(load: Bool = true) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "mmi")
+        let script = """
+        if (window === window.top) {
+          Object.defineProperty(window, 'mmiNative', {value:Object.freeze({
+            call:body=>window.webkit.messageHandlers.mmi.postMessage(body)
+          })});
+        }
+        """
+        if model.connected {
+            config.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
         view.uiDelegate = self
@@ -40,11 +51,29 @@ struct StudioWebView: UIViewRepresentable {
     func detach(_ view: WKWebView) {
         view.stopLoading()
         if model.webView === view { model.webView = nil }
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "mmi", contentWorld: .page)
         view.navigationDelegate = nil
         view.uiDelegate = nil
     }
     func authorized(_ frame: WKFrameInfo, _ view: WKWebView?) -> Bool {
-        return false
+        guard model.connected, let site = model.site, let view, view === model.webView else { return false }
+        return NavigationPolicy.canBridge(main: frame.isMainFrame, sender: frame.request.url, current: view.url, site: site)
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard authorized(message.frameInfo, message.webView),
+              let body = message.body as? [String:Any] else { replyHandler(nil, "Not available"); return }
+        switch body["method"] as? String {
+        case "status":
+            #if os(macOS)
+            let platform = "macOS"
+            #else
+            let platform = "iOS"
+            #endif
+            replyHandler(["platform":platform], nil)
+        case "settings": model.showConnection = true; replyHandler(["opened":true],nil)
+        default: replyHandler(nil, "Unsupported request")
+        }
     }
     private func allowed(_ url: URL?) -> Bool {
         guard let url else { return false }

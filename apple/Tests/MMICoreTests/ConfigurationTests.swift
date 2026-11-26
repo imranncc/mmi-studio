@@ -14,6 +14,9 @@ final class ConfigurationTests: XCTestCase {
         var components = URLComponents(url: origin, resolvingAgainstBaseURL: false)!
         components.user = "fixture"
         XCTAssertFalse(site.trustedPage(components.url))
+        XCTAssertTrue(NavigationPolicy.canBridge(main:true,sender:origin,current:origin,site:site))
+        XCTAssertFalse(NavigationPolicy.canBridge(main:false,sender:origin,current:origin,site:site))
+        XCTAssertFalse(NavigationPolicy.canBridge(main:true,sender:origin,current:URL(string:"https://other.invalid"),site:site))
     }
     func testLoopback() {
         let local = StudioConfiguration(origin: URL(string:"http://127.0.0.1:5173")!)

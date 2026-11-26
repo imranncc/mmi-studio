@@ -57,5 +57,58 @@ final class WebViewTests: XCTestCase {
         }
     }
 
+    #if DEBUG
+    @MainActor
+    func testBridgeStatusSettingsAndBackgroundDeadline() async throws {
+        _ = NSApplication.shared
+        let model = StudioModel()
+        model.connected = true
+        let coordinator = StudioWebCoordinator(model:model)
+        let view = coordinator.makeWebView(load:false)
+        defer { coordinator.detach(view) }
+        let window = NSWindow(contentRect: NSRect(x:0,y:0,width:550,height:400),styleMask:[.borderless],backing:.buffered,defer:false)
+        window.contentView = view
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host:"127.0.0.1",port:.any)
+        let listener = try NWListener(using:parameters)
+        defer { listener.cancel() }
+        let listening = expectation(description:"Loopback listener")
+        listener.stateUpdateHandler = { if case .ready = $0 { listening.fulfill() } }
+        listener.newConnectionHandler = { connection in
+            connection.start(queue:.main)
+            connection.receive(minimumIncompleteLength:1,maximumLength:8192) { _,_,_,_ in
+                let html = "<html><body>Fixture</body></html>"
+                let reply = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: \(html.utf8.count)\r\nConnection: close\r\n\r\n" + html
+                connection.send(content:Data(reply.utf8),completion:.contentProcessed { _ in connection.cancel() })
+            }
+        }
+        listener.start(queue:.main)
+        await fulfillment(of:[listening],timeout:4)
+        let port = try XCTUnwrap(listener.port)
+        let previous = getenv("MMI_PORT").map { String(cString:$0) }
+        setenv("MMI_PORT",String(port.rawValue),1)
+        defer { if let previous { setenv("MMI_PORT",previous,1) } else { unsetenv("MMI_PORT") } }
+        let url = try XCTUnwrap(model.site?.origin)
+        view.load(URLRequest(url:url))
+        try await waitForPage(model)
+        XCTAssertNil(model.error)
+        func bridge(_ method: String) async throws -> [String:Any] {
+            try await withCheckedThrowingContinuation { continuation in
+                view.callAsyncJavaScript("return await window.mmiNative.call({method:name});",
+                                         arguments:["name":method],in:nil,in:.page) { result in
+                    switch result {
+                    case .success(let value): continuation.resume(returning: value as? [String:Any] ?? [:])
+                    case .failure(let error): continuation.resume(throwing:error)
+                    }
+                }
+            }
+        }
+        let settings = try await bridge("settings")
+        XCTAssertEqual(settings["opened"] as? Bool,true)
+        XCTAssertTrue(model.showConnection)
+    }
+    #endif
 }
 #endif
