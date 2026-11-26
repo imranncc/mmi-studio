@@ -71,7 +71,7 @@ struct StudioWebView: UIViewRepresentable {
             #else
             let platform = "iOS"
             #endif
-            replyHandler(["platform":platform], nil)
+            replyHandler(["mode":"demo-host","platform":platform,"connected":false], nil)
         case "settings": model.showConnection = true; replyHandler(["opened":true],nil)
         default: replyHandler(nil, "Unsupported request")
         }

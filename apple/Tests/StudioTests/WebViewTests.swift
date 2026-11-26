@@ -111,6 +111,9 @@ final class WebViewTests: XCTestCase {
                 }
             }
         }
+        let status = try await bridge("status")
+        XCTAssertEqual(status["connected"] as? Bool,false)
+        XCTAssertEqual(status["platform"] as? String,"macOS")
         let settings = try await bridge("settings")
         XCTAssertEqual(settings["opened"] as? Bool,true)
         XCTAssertTrue(model.showConnection)
