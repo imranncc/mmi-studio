@@ -20,3 +20,22 @@ test('stream enforcement catches undeclared excess and removes partial recording
 test('small audio downloads preserve every byte without requiring a length header',async()=>{
  await fixture(async file=>{assert.equal(await saveRecordingDownload(new Response(stream(257,71)),file),257);assert.deepEqual(new Uint8Array(await readFile(file)),new Uint8Array(257).fill(7));});
 });
+test('short writes drain the chunk and stalled writes abort it',async()=>{
+ const bytes=Buffer.from('a complete sample')
+ const saved=[]
+ const openFile=async()=>({
+   async write(data,offset,length){
+     const n=Math.min(length,3)
+     saved.push(...data.subarray(offset,offset+n))
+     return {bytesWritten:n}
+   },
+   async close(){}
+ })
+ await fixture(async file=>{
+   await saveRecordingDownload(new Response(bytes),file,{openFile})
+   assert.deepEqual(Buffer.from(saved),bytes)
+   await assert.rejects(saveRecordingDownload(new Response(bytes),file,{openFile:async()=>({
+     async write(){return {bytesWritten:0}}, async close(){}
+   })}),/could not be saved/)
+ })
+})
