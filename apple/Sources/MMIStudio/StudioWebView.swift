@@ -51,6 +51,7 @@ struct StudioWebView: UIViewRepresentable {
     func detach(_ view: WKWebView) {
         view.stopLoading()
         if model.webView === view { model.webView = nil }
+        view.configuration.userContentController.removeAllUserScripts()
         view.configuration.userContentController.removeScriptMessageHandler(forName: "mmi", contentWorld: .page)
         view.navigationDelegate = nil
         view.uiDelegate = nil

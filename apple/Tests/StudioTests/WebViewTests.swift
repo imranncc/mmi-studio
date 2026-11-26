@@ -45,6 +45,7 @@ final class WebViewTests: XCTestCase {
         let model = StudioModel()
         for _ in 0..<3 {
             var handler: StudioWebCoordinator? = StudioWebCoordinator(model:model)
+            weak var old = handler
             let view = handler!.makeWebView(load:false)
             let store = view.configuration.websiteDataStore.httpCookieStore
             let cookies = await store.allCookies()
@@ -54,6 +55,11 @@ final class WebViewTests: XCTestCase {
             let stored = await store.allCookies()
             XCTAssertTrue(stored.contains { $0.name == "fixture" })
             handler!.detach(view)
+            handler = nil
+            XCTAssertNil(view.navigationDelegate)
+            XCTAssertNil(view.uiDelegate)
+            XCTAssertNil(model.webView)
+            XCTAssertNil(old)
         }
     }
 
