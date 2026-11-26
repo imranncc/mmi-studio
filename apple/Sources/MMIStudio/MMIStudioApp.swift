@@ -19,6 +19,15 @@ private struct PracticeWindow: View {
                         Button("Reload studio") { model.reloadStudio() }
                     } label: { Image(systemName: "ellipsis.circle").font(.title3) }.menuStyle(.borderlessButton)
                 }.padding(.horizontal, 18).padding(.vertical, 9).background(Color.studioCream)
+                if let error = model.error, !model.showConnection {
+                    HStack(alignment: .top) {
+                        Image(systemName: "exclamationmark.circle")
+                        Text(error).font(.callout)
+                        Spacer()
+                        Button("Retry") { model.reloadStudio() }
+                        Button("Dismiss") {model.error = nil}
+                    }.padding(12).background(Color.orange.opacity(0.12))
+                }
                 StudioWebView(model: model).id(model.connected)
             }
             .background(Color.studioCream).tint(Color.studioGreen)

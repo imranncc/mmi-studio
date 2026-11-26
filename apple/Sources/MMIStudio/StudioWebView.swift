@@ -68,4 +68,12 @@ struct StudioWebView: UIViewRepresentable {
         model.loading = true; model.error = nil
     }
     func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) { if view === model.webView { model.loading = false } }
+    private func failed() { model.loading = false; model.error = "The page is unavailable. Open Tutor to return to offline practice." }
+    func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if view === model.webView && (error as NSError).code != NSURLErrorCancelled { failed() }
+    }
+    func webView(_ view: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if view === model.webView && (error as NSError).code != NSURLErrorCancelled { failed() }
+    }
+    func webViewWebContentProcessDidTerminate(_ view: WKWebView) { if view === model.webView { failed() } }
 }

@@ -29,6 +29,10 @@ final class WebViewTests: XCTestCase {
         XCTAssertEqual(title as? String,"Two readers, one book")
         let text = try await view.evaluateJavaScript("document.getElementById('start').click(); document.querySelectorAll('#choices button')[1].click(); document.getElementById('result').textContent")
         XCTAssertTrue((text as? String)?.contains("both perspectives") == true)
+        model.loading = true
+        coordinator.webViewWebContentProcessDidTerminate(view)
+        XCTAssertFalse(model.loading)
+        XCTAssertNotNil(model.error)
     }
 
 }
