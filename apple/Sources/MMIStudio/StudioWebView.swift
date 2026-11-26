@@ -25,6 +25,7 @@ struct StudioWebView: UIViewRepresentable {
     init(model: StudioModel) { self.model = model }
     func makeWebView(load: Bool = true) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
         view.uiDelegate = self
