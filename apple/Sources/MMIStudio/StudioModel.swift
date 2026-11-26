@@ -47,6 +47,7 @@ struct ConnectionView: View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Practice settings").font(.title.bold())
             Text(model.connected ? "Local web preview selected" : "Offline practice")
+            Text("The library station uses scripted feedback. No personal account or live tutor is connected. Use only fictional answers in the local preview.")
             if model.invalidPort {
                 Text("Set MMI_PORT to a port from 1024 to 65535 and reopen the app. Offline practice remains available.")
             }
