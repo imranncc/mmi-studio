@@ -26,6 +26,11 @@ import MMICore
         false
         #endif
     }
+    func setBackground(_ hidden: Bool) {
+        guard connected, let view = webView, site?.trustedPage(view.url) == true else { return }
+        let event = hidden ? "mmi-app-hidden" : "mmi-app-visible"
+        view.evaluateJavaScript("window.dispatchEvent(new Event('\(event)'))", completionHandler: nil)
+    }
     func reloadStudio() {
         guard let view = webView else { return }
         if connected, let site {
