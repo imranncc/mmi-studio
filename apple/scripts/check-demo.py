@@ -7,8 +7,9 @@ marker=re.compile(r'/(?:Users|home)/[^/]+/|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}|github_
 count=0
 for p in root.rglob('*'):
     rel=p.relative_to(root).as_posix()
-    if denied.search(rel):sys.exit('Exclude '+rel)
+    if p.is_symlink() or denied.search(rel):sys.exit('Exclude '+rel)
     if p.is_dir():continue
+    if not p.is_file():sys.exit('Unexpected entry '+rel)
     count+=1
     raw=p.read_bytes()
     if p.suffix=='.png':
