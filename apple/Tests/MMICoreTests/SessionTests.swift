@@ -25,4 +25,11 @@ final class SessionTests: XCTestCase {
         }
         XCTAssertEqual(site.reloadTarget(URL(string:"https://other.invalid")),home)
     }
+    func testExternalLinkRequiresAnIntentionalTap() {
+        let link = URL(string:"https://help.invalid")
+        XCTAssertTrue(NavigationPolicy.externalLink(link,userAction:true,trusted:true))
+        XCTAssertFalse(NavigationPolicy.externalLink(link,userAction:false,trusted:true))
+        XCTAssertFalse(NavigationPolicy.externalLink(link,userAction:true,trusted:false))
+        XCTAssertFalse(NavigationPolicy.externalLink(URL(string:"custom:bad"),userAction:true,trusted:true))
+    }
 }

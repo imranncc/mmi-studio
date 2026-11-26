@@ -26,6 +26,7 @@ struct StudioWebView: UIViewRepresentable {
     func makeWebView(load: Bool = true) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
         view.uiDelegate = self
@@ -59,6 +60,12 @@ struct StudioWebView: UIViewRepresentable {
         }
         guard allowed(target) else {
             decisionHandler(.cancel)
+            guard NavigationPolicy.externalLink(target, userAction: action.navigationType == .linkActivated, trusted: trusted) else { return }
+            #if os(macOS)
+            NSWorkspace.shared.open(target)
+            #else
+            UIApplication.shared.open(target)
+            #endif
             return
         }
         if action.targetFrame == nil, trusted, model.site?.isSignIn(target) == true {
