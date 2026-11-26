@@ -17,6 +17,10 @@ test('an oversized declared download is rejected without creating a local record
 test('stream enforcement catches undeclared excess and removes partial recording bytes',async()=>{
  await fixture(async file=>{await assert.rejects(saveRecordingDownload(new Response(stream(1025,128)),file,{limit:1024}),/64 MiB/);await assert.rejects(stat(file),{code:'ENOENT'});});
 });
+test('a truncated or interrupted download cannot be sent to transcription',async()=>{
+ await fixture(async file=>{await assert.rejects(saveRecordingDownload(new Response(stream(512),{headers:{'content-length':'1024'}}),file),/incomplete/);await assert.rejects(stat(file),{code:'ENOENT'});});
+ await fixture(async file=>{const body=new ReadableStream({start(c){c.enqueue(new Uint8Array(128));c.error(new Error('connection interrupted'));}});await assert.rejects(saveRecordingDownload(new Response(body),file),/connection interrupted/);await assert.rejects(stat(file),{code:'ENOENT'});});
+});
 test('small audio downloads preserve every byte without requiring a length header',async()=>{
  await fixture(async file=>{assert.equal(await saveRecordingDownload(new Response(stream(257,71)),file),257);assert.deepEqual(new Uint8Array(await readFile(file)),new Uint8Array(257).fill(7));});
 });
