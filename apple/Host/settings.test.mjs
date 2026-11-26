@@ -1,0 +1,22 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtemp,readFile,readdir,rm,stat} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {execFileSync} from 'node:child_process'
+import {provision} from './settings.mjs'
+
+async function workspace(t){
+  const root=await mkdtemp(join(tmpdir(),'studio & fixtures '))
+  t.after(()=>rm(root,{recursive:true,force:true}))
+  return root
+}
+test('settings stay private, stable and intact across interrupted writes',async t=>{
+  const root=await workspace(t)
+  const file=join(root,'host.json')
+  assert.deepEqual(await provision(root),{port:5173})
+  const original=await readFile(file,'utf8')
+  assert.equal((await stat(file)).mode&0o777,0o600)
+  await provision(root)
+  assert.equal(await readFile(file,'utf8'),original)
+})

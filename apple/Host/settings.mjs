@@ -8,3 +8,36 @@ async function privateRoot(root){
   const stat=await lstat(root)
   if(!stat.isDirectory()||stat.uid!==process.getuid()||(stat.mode&0o077))throw Error('Need a private workspace')
 }
+async function atomic(file,data,beforeRename){
+  const tmp=file+'.'+randomUUID()+'.tmp'
+  try{
+    await writeFile(tmp,data,{mode:0o600,flag:'wx',flush:true})
+    if(beforeRename)await beforeRename()
+    await rename(tmp,file)
+  }finally{await rm(tmp,{force:true})}
+}
+async function snapshot(path){
+  try{
+    if(!(await lstat(path)).isFile())throw Error('Unexpected settings entry')
+    return await readFile(path)
+  }catch(err){if(err.code==='ENOENT')return null;throw err}
+}
+export async function provision(root,{port,beforeRename}={}){
+  await privateRoot(root)
+  const lock=join(root,'.provision')
+  await mkdir(lock,{mode:0o700})
+  try{
+    const path=join(root,'host.json')
+    for(const file of await readdir(root)){
+      if(/^host\.json\.[a-f0-9-]{36}\.tmp$/.test(file))await rm(join(root,file))
+    }
+    const previous=await snapshot(path)
+    let old
+    try{old=previous?JSON.parse(previous):{session:randomBytes(32).toString('hex'),port:5173}}
+    catch{throw Error('Invalid host settings')}
+    const next={session:old?.session,port:port??old?.port}
+    if(!/^[a-f0-9]{64}$/.test(next.session)||!Number.isInteger(next.port)||next.port<1024||next.port>65535)throw Error('Invalid host settings')
+    await atomic(path,JSON.stringify(next),beforeRename)
+    return {port:next.port}
+  }finally{await rm(lock,{recursive:true})}
+}
