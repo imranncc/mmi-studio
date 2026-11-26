@@ -20,8 +20,10 @@ struct StudioWebView: UIViewRepresentable {
 }
 #endif
 
-@MainActor final class StudioWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
+@MainActor final class StudioWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, WKDownloadDelegate {
     let model: StudioModel
+    private var responseSourceTrusted = false
+    private var active: [ObjectIdentifier: WKDownload] = [:]
     init(model: StudioModel) { self.model = model }
     func makeWebView(load: Bool = true) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -64,6 +66,8 @@ struct StudioWebView: UIViewRepresentable {
     }
     func detach(_ view: WKWebView) {
         view.stopLoading()
+        for download in active.values { download.delegate = nil; download.cancel { _ in } }
+        active.removeAll()
         if model.webView === view { model.webView = nil }
         view.configuration.userContentController.removeAllUserScripts()
         view.configuration.userContentController.removeScriptMessageHandler(forName: "mmi", contentWorld: .page)
@@ -118,11 +122,18 @@ struct StudioWebView: UIViewRepresentable {
             view.load(action.request)
             return
         }
+        if action.targetFrame?.isMainFrame == true { responseSourceTrusted = trusted }
         decisionHandler(action.targetFrame?.isMainFrame == true ? .allow : .cancel)
     }
     func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         guard view === model.webView, response.isForMainFrame, allowed(response.response.url) else { decisionHandler(.cancel); return }
-        decisionHandler(response.canShowMIMEType ? .allow : .cancel)
+        let header = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
+        let attachment = header.lowercased().hasPrefix("attachment")
+        if attachment || !response.canShowMIMEType {
+            let permit = responseSourceTrusted && model.connected && model.site?.trustedPage(view.url) == true
+                && NavigationPolicy.exportType(response.response.mimeType)
+            decisionHandler(permit ? .download : .cancel)
+        } else { decisionHandler(.allow) }
     }
     func webView(_ view: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard view === model.webView else { return }
@@ -142,9 +153,20 @@ struct StudioWebView: UIViewRepresentable {
                                              scheme: origin.protocol, host: origin.host, port: origin.port) == true
         decisionHandler(matches && authorized(frame, view) ? .prompt : .deny)
     }
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { track(download, in: webView) }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { track(download, in: webView) }
+    private func track(_ download: WKDownload, in view: WKWebView) {
+        guard view === model.webView, model.connected else { download.cancel { _ in }; return }
+        active[ObjectIdentifier(download)] = download
+        download.delegate = self
+    }
     func download(_ download: WKDownload, willPerformHTTPRedirection response: HTTPURLResponse,
                   newRequest request: URLRequest, decisionHandler: @escaping (WKDownload.RedirectPolicy) -> Void) {
         decisionHandler(.cancel)
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        active.removeValue(forKey: ObjectIdentifier(download))
+        completionHandler(nil)
     }
     #if os(macOS)
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
