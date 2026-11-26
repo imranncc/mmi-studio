@@ -39,10 +39,21 @@ private struct PracticeWindow: View {
                 model.setBackground(phase == .background)
             }
             .background(Color.studioCream).tint(Color.studioGreen)
-            .sheet(isPresented: $model.showConnection, onDismiss: { tutorFocus = true }) { ConnectionView(model: model) }
+            .sheet(isPresented: $model.showConnection, onDismiss: { tutorFocus = true; model.nextExport() }) { ConnectionView(model: model) }
             #if os(macOS)
             .frame(minWidth: 900, minHeight: 650)
+            #else
+            .sheet(isPresented: Binding(get: {model.shareURL != nil}, set: { if !$0 {model.dismissExport()} }), onDismiss: { model.didDismissExport() }) {
+                if let url = model.shareURL { ShareSheet(url: url) }
+            }
             #endif
 
     }
 }
+#if os(iOS)
+private struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
+    func updateUIViewController(_ view: UIActivityViewController, context: Context) {}
+}
+#endif

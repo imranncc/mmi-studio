@@ -69,8 +69,11 @@ struct StudioWebView: UIViewRepresentable {
         view.stopLoading()
         for download in active.values { download.delegate = nil; download.cancel { _ in } }
         active.removeAll()
+        #if os(iOS)
+        for url in destinations.values { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        #endif
         destinations.removeAll()
-        if model.webView === view { model.webView = nil }
+        if model.webView === view { model.clearExports(); model.webView = nil }
         view.configuration.userContentController.removeAllUserScripts()
         view.configuration.userContentController.removeScriptMessageHandler(forName: "mmi", contentWorld: .page)
         view.navigationDelegate = nil
@@ -184,12 +187,19 @@ struct StudioWebView: UIViewRepresentable {
             completionHandler(url)
         }
         #else
-        completionHandler(nil)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("mmi-export-" + UUID().uuidString)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let url = folder.appendingPathComponent(filename); destinations[ObjectIdentifier(download)] = url; completionHandler(url)
+        } catch { completionHandler(nil); model.error = "The device export could not be created." }
         #endif
     }
     func downloadDidFinish(_ download: WKDownload) {
         active.removeValue(forKey: ObjectIdentifier(download))
         let url = destinations.removeValue(forKey: ObjectIdentifier(download))
+        #if os(iOS)
+        if let url { model.offer(url) }
+        #endif
     }
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         active.removeValue(forKey: ObjectIdentifier(download))

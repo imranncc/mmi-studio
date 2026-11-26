@@ -7,6 +7,9 @@ import MMICore
     @Published var loading = true
     @Published var error: String?
     @Published var connected = false
+    @Published var shareURL: URL?
+    private var exports = ExportQueue()
+    private var dismissing = false
     weak var webView: WKWebView?
 
     static var fixture: URL? {
@@ -42,6 +45,27 @@ import MMICore
             loading = false
             error = "The practice page is missing from this build."
         }
+    }
+    func offer(_ url: URL) {
+        exports.add(url)
+        nextExport()
+    }
+    func dismissExport() {
+        dismissing = true
+        shareURL = nil
+    }
+    func didDismissExport() {
+        if let url = exports.current { exports.release(url) }
+        dismissing = false
+        nextExport()
+    }
+    func nextExport() {
+        if !dismissing && !showConnection && shareURL == nil { shareURL = exports.current }
+    }
+    func clearExports() {
+        exports.clear()
+        shareURL = nil
+        dismissing = false
     }
 }
 
