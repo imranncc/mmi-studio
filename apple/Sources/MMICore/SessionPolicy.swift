@@ -37,4 +37,9 @@ public extension NavigationPolicy {
               url.user == nil, url.password == nil else { return false }
         return true
     }
+    static func exportType(_ mime: String?) -> Bool {
+        guard let mime = mime?.lowercased() else { return false }
+        return ["application/json", "audio/wav", "audio/x-wav", "audio/webm", "audio/mp4",
+                "audio/x-m4a", "video/webm", "video/mp4"].contains(mime)
+    }
 }

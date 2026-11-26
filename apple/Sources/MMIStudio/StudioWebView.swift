@@ -94,6 +94,7 @@ struct StudioWebView: UIViewRepresentable {
         guard let url else { return false }
         if !model.connected { return url.isFileURL && url.standardizedFileURL == StudioModel.fixture?.standardizedFileURL }
         guard let site = model.site else { return false }
+        if url.scheme == "blob" { return site.trustedPage(URL(string:String(url.absoluteString.dropFirst(5)))) }
         return site.trustedPage(url)
     }
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -140,6 +141,10 @@ struct StudioWebView: UIViewRepresentable {
         let matches = model.site?.canCapture(main: frame.isMainFrame, sender: frame.request.url, current: view.url,
                                              scheme: origin.protocol, host: origin.host, port: origin.port) == true
         decisionHandler(matches && authorized(frame, view) ? .prompt : .deny)
+    }
+    func download(_ download: WKDownload, willPerformHTTPRedirection response: HTTPURLResponse,
+                  newRequest request: URLRequest, decisionHandler: @escaping (WKDownload.RedirectPolicy) -> Void) {
+        decisionHandler(.cancel)
     }
     #if os(macOS)
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {

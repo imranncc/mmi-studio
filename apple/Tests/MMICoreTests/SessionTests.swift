@@ -41,4 +41,8 @@ final class SessionTests: XCTestCase {
         XCTAssertFalse(allowed(true,8443))
         XCTAssertFalse(allowed(false,443))
     }
+    func testDownloadTypes() {
+        for mime in ["application/json","audio/wav","audio/mp4"] { XCTAssertTrue(NavigationPolicy.exportType(mime)) }
+        for mime in ["text/html","application/javascript","image/svg+xml"] { XCTAssertFalse(NavigationPolicy.exportType(mime)) }
+    }
 }
