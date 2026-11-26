@@ -100,7 +100,19 @@ with sync_playwright() as pw:
   assert request(p,owner)[1]['state']['active']['openedAt']==active['openedAt']
   print('PASS competing browser windows preserve the recording owner and clock')
   p.evaluate("id=>sessionStorage.setItem('mmi-recording-window',id)",owner)
+  p.add_init_script("""if(location.origin==='http://127.0.0.1:5173'&&window.top===window&&!sessionStorage.getItem('denied-once')){
+    const media=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia=async c=>{
+      if(sessionStorage.getItem('denied-once'))return media(c);
+      sessionStorage.setItem('denied-once','1');
+      throw new DOMException('Denied','NotAllowedError');
+    };
+  }""")
   p.reload()
+  click('Retry device access')
+  current=request(p,owner)[1]['state']['active']
+  assert (current['recordingId'],current['openedAt'])==(active['recordingId'],active['openedAt'])
+  print('PASS retry preserves attempt identity and the original deadline')
   p.locator('button.exam-button',has_text=re.compile('^Submit$')).first.wait_for()
   p.route('**/api/recording-upload*',lambda r:r.fulfill(status=400,json={'error':'Synthetic outage'}))
   p.wait_for_timeout(1200)
