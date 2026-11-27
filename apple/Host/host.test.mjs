@@ -52,6 +52,13 @@ test('recover an interrupted operation without claiming another',async t=>{
  await run()
  assert.deepEqual(calls.map(x=>x.action),['fail']);assert.equal(calls[0].reason,'interrupted')
 })
+test('mismatched and corrupt records stop new work',async t=>{
+ const {root,run,job,calls}=await setup(t)
+ await writeFile(join(root,'active.json'),JSON.stringify(job))
+ const pending=join(root,'pending.json')
+ await writeFile(pending,JSON.stringify({...job,lease:'another',text:'demo'}))
+ await assert.rejects(run(),/disagree/)
+})
 test('a second writer cannot enter an occupied workspace',async t=>{
  const {root,run,calls}=await setup(t)
  await mkdir(join(root,'writer'))
