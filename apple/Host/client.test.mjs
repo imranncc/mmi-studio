@@ -8,6 +8,7 @@ function fixture(stall=false){
   child.send=m=>sent.push(m)
   child.kill=s=>{signals.push(s);if(!stall)child.emit('exit')}
   const client=openClient(options=>{
+    assert.deepEqual(Object.keys(options.env),['LANG'])
     return child
   },{grace:10,timeout:100})
   return {client,child,sent,signals}
