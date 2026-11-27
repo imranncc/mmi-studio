@@ -63,3 +63,29 @@ test('back off, cap and reset after a successful poll without logging sensitive 
   assert.equal(queue.size,0)
   assert.doesNotMatch(log.join('')+await readFile(join(root,'status.json'),'utf8'),/SENSITIVE_MARKER/)
 })
+test('shutdown waits for an in-flight result to reach disk before restart',async t=>{
+  const root=await workspace(t)
+  const started=Promise.withResolvers(), release=Promise.withResolvers()
+  const job={id:'demo',lease:'current',action:'chat'}
+  const request=async m=>{
+    if(m.action==='claim')return {job}
+    if(m.action==='complete')throw Error('offline')
+  }
+  const host=startService({root,request,generate:async()=>{
+    started.resolve()
+    await release.promise
+    return 'fixture result'
+  }})
+  await started.promise
+  const drained=host.stop()
+  release.resolve()
+  await drained
+  const pending=JSON.parse(await readFile(join(root,'pending.json')))
+  assert.equal(pending.text,'fixture result')
+  const {runOnce}=await import('./host.mjs')
+  const recovered=await runOnce({root,request:async m=>{
+    assert.equal(m.action,'complete')
+    assert.equal(m.text,'fixture result')
+  }})
+  assert.equal(recovered.state,'completed')
+})
