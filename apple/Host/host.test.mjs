@@ -58,6 +58,9 @@ test('mismatched and corrupt records stop new work',async t=>{
  const pending=join(root,'pending.json')
  await writeFile(pending,JSON.stringify({...job,lease:'another',text:'demo'}))
  await assert.rejects(run(),/disagree/)
+ await writeFile(pending,'bad')
+ await assert.rejects(run(),/Unreadable/)
+ assert.equal(await readFile(pending,'utf8'),'bad');assert.equal(calls.length,0)
 })
 test('a second writer cannot enter an occupied workspace',async t=>{
  const {root,run,calls}=await setup(t)
