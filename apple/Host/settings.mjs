@@ -50,3 +50,20 @@ export function preview(directory){
     escape(join(directory,'Host','demo.mjs'))+'</string></array></dict></plist>'
 }
 // Exercise replacement with an injected fixture manager only. No OS service calls.
+export async function stagePreview(root,{plist,runtime},manager){
+  await privateRoot(root)
+  const paths=['preview.plist','runtime.mjs'].map(f=>join(root,f))
+  const old=await Promise.all(paths.map(snapshot))
+  try{
+    await atomic(paths[1],runtime)
+    await atomic(paths[0],plist)
+    await manager.select(paths[0])
+  }catch{
+    for(const [i,file] of paths.entries()){
+      if(old[i])await atomic(file,old[i])
+      else await rm(file,{force:true})
+    }
+    await manager.select(old[0]?paths[0]:null)
+    throw Error('Preview rejected. Previous files restored.')
+  }
+}
