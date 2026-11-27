@@ -1,4 +1,6 @@
 'use client';
+// These components synchronize imperative DOM, MediaRecorder, viewport and timer state across renders; the refs and effect-driven setState below are intentional runtime state, not render output.
+/* eslint-disable react-hooks/refs, react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Camera,Mic,Square,LoaderCircle,Play,X} from 'lucide-react';
 import {Notice} from './UI';

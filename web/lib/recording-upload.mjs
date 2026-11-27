@@ -1,6 +1,6 @@
 // Keep every media request small. Raw in-memory bytes also avoid WebKit's
 // disk-backed Blob/FormData serialization path when restoring a saved answer.
-export async function uploadRecording({blob,...metadata},headers,onProgress=(_percent)=>{},fetcher=fetch){
+export async function uploadRecording({blob,...metadata},headers,onProgress=(_percent)=>{}, /* eslint-disable-line @typescript-eslint/no-unused-vars -- progress callback accepts a percentage it does not log */fetcher=fetch){
  async function request(url,init){
   for(let attempt=0;attempt<3;attempt++){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);

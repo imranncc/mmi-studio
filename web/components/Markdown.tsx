@@ -1,5 +1,6 @@
 import {Fragment} from 'react';
-function inline(s:string):any[]{
+import type {ReactElement} from 'react';
+function inline(s:string):ReactElement[]{
  return s.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]*\))/g).map((p,i)=>{
   if(p.startsWith('**'))return <strong key={i}>{p.slice(2,-2)}</strong>;
   if(p.startsWith('*')&&!p.startsWith('**'))return <em key={i}>{p.slice(1,-1)}</em>;
@@ -9,7 +10,7 @@ function inline(s:string):any[]{
  });
 }
 export default function Markdown({text}:{text:string}){
- const lines=String(text||'').split('\n');const out:any[]=[];let i=0;
+ const lines=String(text||'').split('\n');const out:ReactElement[]=[];let i=0;
  while(i<lines.length){const l=lines[i];if(!l.trim()||/^<\/?(?:details|summary)>/.test(l)){i++;continue;}
   if(l.startsWith('|')&&lines[i+1]?.match(/^\|[\s:|-]+\|$/)){const rows=[];while(lines[i]?.startsWith('|')){rows.push(lines[i].split('|').slice(1,-1));i++;}out.push(<div className="table-wrap" key={i}><table><thead><tr>{rows[0].map((c,j)=><th key={j}>{inline(c.trim())}</th>)}</tr></thead><tbody>{rows.slice(2).map((r,j)=><tr key={j}>{r.map((c,k)=><td key={k}>{inline(c.trim())}</td>)}</tr>)}</tbody></table></div>);continue;}
   const heading=l.match(/^(#{1,6})\s+(.+)/);if(heading){out.push(heading[1].length<3?<h3 key={i}>{inline(heading[2])}</h3>:<h4 key={i}>{inline(heading[2])}</h4>);i++;continue;}

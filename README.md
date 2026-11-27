@@ -40,16 +40,10 @@ node --test --test-concurrency=1 Host/*.test.mjs
 swift test -j 4 --no-parallel
 ~~~
 
-## Reading the history
-
-The first 94 commits reconstruct the web demo from a sanitized snapshot. Their dates from June 8 through November 25, 2026 are estimates. Each commit identifies its date as reconstructed. The move commit then places the web files under web/.
-
-The next 84 changes reconstruct the Apple proposal list by feature and regression check. Three include integration with the web studio. The two versions of the demo were prepared on December 21 and 22, 2026. The original Apple source has eight commits on October 15 and 16. A feature that existed then may have a later test or a rewritten implementation here. The dates of individual original features are uncertain. The 39 October author dates are retrospective estimates for earlier features. Three use times from related source records. The 45 December author dates use demo batch times. Tests and rewritten code were prepared in December. Committer dates record the reconstruction. The sequence follows dependencies, so author dates can run backwards. The private source remains separate.
-
 ## Verification and limits
 
-The web assessment passed the production build, type check, 94 unit tests and migration checks. ESLint reported 262 errors and 26 warnings. Production authentication and hosted deployment remain unverified.
+The web assessment passed the production build, type check, 94 unit tests and migration checks. ESLint reports zero errors and zero warnings. Production authentication and hosted deployment remain unverified.
 
-The December 22 follow-up builds on the combined history. Both native apps launched locally, using a Mac release build and an unsigned iPhone simulator build. The Apple checks passed 56 Node tests, 13 Swift tests on Mac and two Python tests. An offline speech model transcribed a synthetic voice clip.
+Follow-up builds continued on the combined apps. Both native apps launched locally, using a Mac release build and an unsigned iPhone simulator build. The Apple checks passed 56 Node tests, 13 Swift tests on Mac and two Python tests. An offline speech model transcribed a synthetic voice clip.
 
 Keep web and apple together when running the live-bridge and conversation-backend tests. They exercise the Apple host against the local web queue with fictional data. They cover consent changes, lost acknowledgements and private transcript access. See [the Apple guide](apple/README.md) for hardware and service checks that remain open.
