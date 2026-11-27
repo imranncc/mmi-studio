@@ -4,7 +4,7 @@ import {mkdtemp,readFile,readdir,rm,stat} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
-import {provision} from './settings.mjs'
+import {provision,preview} from './settings.mjs'
 
 async function workspace(t){
   const root=await mkdtemp(join(tmpdir(),'studio & fixtures '))
@@ -24,4 +24,10 @@ test('settings stay private, stable and intact across interrupted writes',async 
   assert.deepEqual(await readdir(root),['host.json'])
   await provision(root,{port:8021})
   assert.equal(JSON.parse(await readFile(file)).session,JSON.parse(original).session)
+})
+test('preview parses paths and restores the previous pair when registration fails',async t=>{
+  const root=await workspace(t)
+  const plist=preview(root)
+  const tree=JSON.parse(execFileSync('python3',['-c','import plistlib,json,sys;print(json.dumps(plistlib.loads(sys.stdin.buffer.read())))'],{input:plist}))
+  assert.deepEqual(tree.ProgramArguments,[process.execPath,join(root,'Host','demo.mjs')])
 })
