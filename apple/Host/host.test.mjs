@@ -40,6 +40,12 @@ test('a dropped acknowledgement preserves the result through restart',async t=>{
  assert.deepEqual(calls.map(c=>c.action),['heartbeat','claim','audio','complete','complete'])
  assert.deepEqual(calls[3],calls[4]);assert.deepEqual(await readdir(root),[])
 })
+test('a revoked lease closes without another generation',async t=>{
+ const {root,run,calls,generated}=await setup(t)
+ const outcome=await run(m=>{if(m.action==='complete')throw Object.assign(Error(),{status:409})})
+ assert.equal(outcome.state,'rejected');assert.equal(calls.at(-1).action,'fail')
+ assert.equal(generated.length,1);assert.deepEqual(await readdir(root),[])
+})
 test('a second writer cannot enter an occupied workspace',async t=>{
  const {root,run,calls}=await setup(t)
  await mkdir(join(root,'writer'))
