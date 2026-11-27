@@ -56,7 +56,7 @@ export function startService({root,request,generate,ready=()=>true,interval=1000
       delay=interval
     }).catch(()=>{
       onDiagnostic('host unavailable')
-      delay=interval
+      delay=Math.min(maxDelay,delay*2)
     }).finally(()=>{if(!stopped)poll=clock.setTimeout(tick,delay)})
   }
   beat()

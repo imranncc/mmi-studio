@@ -44,3 +44,21 @@ test('a blocked poll permits heartbeats and shutdown drains the current write',a
   await draining
   assert.deepEqual(seen,['ready','ready','ready','error'])
 })
+test('back off, cap and reset after a successful poll without logging sensitive details',async t=>{
+  const root=await workspace(t), queue=new Map(),log=[]
+  let count=0
+  const clock={setTimeout(fn,ms){queue.set(fn,ms);return fn},clearTimeout(fn){queue.delete(fn)}}
+  const host=startService({root,interval:10,maxDelay:50,clock,onDiagnostic:m=>log.push(m),
+    request:async()=>{throw Error('SENSITIVE_MARKER')},cycle:async()=>{
+      if(++count<5)throw Error('SENSITIVE_MARKER')
+      return {state:'idle'}
+    }})
+  for(const expected of [20,40,50,50,10]){
+    await flush()
+    const tick=[...queue.keys()].find(f=>f.name==='tick')
+    assert.equal(queue.get(tick),expected)
+    if(count<5){queue.delete(tick);tick()}
+  }
+  await host.stop()
+  assert.equal(queue.size,0)
+})
