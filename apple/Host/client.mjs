@@ -17,6 +17,7 @@ export function openClient(launch,{timeout=2000,grace=500}={}) {
   function disconnect(){
     if(closed)return
     closed=true
+    for(const id of pending.keys())settle(id,'Local tutor unavailable')
     child.emit('closed')
     sessions.clear()
   }
