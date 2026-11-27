@@ -35,6 +35,10 @@ test('a dropped acknowledgement preserves the result through restart',async t=>{
  }
  assert.equal((await run(accept)).state,'retrying')
  assert.deepEqual(await readdir(root),['pending.json'])
+ assert.equal((await run(accept)).state,'completed')
+ assert.equal(results.size,1);assert.equal(generated.length,1)
+ assert.deepEqual(calls.map(c=>c.action),['heartbeat','claim','audio','complete','complete'])
+ assert.deepEqual(calls[3],calls[4]);assert.deepEqual(await readdir(root),[])
 })
 test('a second writer cannot enter an occupied workspace',async t=>{
  const {root,run,calls}=await setup(t)

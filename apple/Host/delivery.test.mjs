@@ -14,3 +14,6 @@ test('successful delivery is complete and clears its durable retry',async()=>{
  const h=harness();assert.deepEqual(await deliverJob(saved,h.deps),{state:'completed'});
  assert.equal(h.removed,1);assert.equal(h.calls.length,1);assert.equal(h.calls[0].action,'complete');
 });
+test('transient completion failure does not discard or fail a good answer',async()=>{
+ const h=harness([error(503)]);assert.deepEqual(await deliverJob(saved,h.deps),{state:'retrying'});assert.equal(h.calls.length,1);assert.equal(h.removed,0);
+});
