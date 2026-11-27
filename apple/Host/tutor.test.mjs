@@ -13,6 +13,8 @@ for (const mode of ['ordinary','foreign item','early completion','other learner'
       const write=()=>{
         if(mode==='foreign item') emit('old','past')
         if(mode==='other learner') emit('new','private marker','second')
+        if(mode==='duplicate') emit('new','first version')
+        emit('new','partial',undefined,'commentary')
         emit('new','current')
         close('new')
       }
