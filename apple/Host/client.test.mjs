@@ -32,3 +32,22 @@ test('process exit rejects both callers once and ignores late replies',async()=>
   assert.deepEqual((await calls).map(r=>r.status),['rejected','rejected'])
   assert.equal(client.pending,0)
 })
+test('separate chats by learner, isolate feedback and leave busy turns untouched',async()=>{
+  const {child,client,sent}=fixture()
+  let n=0,occupied=false
+  child.send=m=>{
+    sent.push(m)
+    const respond=result=>child.emit('message',{id:m.id,result})
+    const {threadId}=m.params
+    if(m.method==='thread/start')return respond({id:String(++n),status:'idle'})
+    if(m.method==='thread/status')return respond({id:threadId,status:occupied?'active':'idle'})
+    assert.equal(m.method,'turn/start')
+    assert.deepEqual(m.params.tools,[])
+    respond({turn:{id:'turn'}})
+    child.emit('message',{method:'item/completed',params:{threadId,turnId:'turn',item:{id:'a',type:'agentMessage',text:threadId}}})
+    child.emit('message',{method:'turn/completed',params:{threadId,turn:{id:'turn',status:'completed'}}})
+  }
+  for(const [learner,action,id] of [['a','chat','1'],['b','chat','2'],['a','chat','1']]){
+    assert.equal(await client.reply({learner,action,text:learner+action}),id)
+  }
+})
