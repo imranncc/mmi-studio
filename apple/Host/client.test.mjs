@@ -50,4 +50,8 @@ test('separate chats by learner, isolate feedback and leave busy turns untouched
   for(const [learner,action,id] of [['a','chat','1'],['b','chat','2'],['a','feedback','3'],['a','chat','1']]){
     assert.equal(await client.reply({learner,action,text:learner+action}),id)
   }
+  occupied=true
+  await assert.rejects(client.reply({learner:'a',text:'skip'}),/busy/)
+  assert.equal(sent.at(-1).method,'thread/status')
+  assert.equal(await client.reply({learner:'c',text:'ready'}),'4')
 })
