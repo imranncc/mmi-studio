@@ -17,6 +17,17 @@ test('old close and late offline response cannot reset current readiness',async 
   const a=new EventEmitter(), b=new EventEmitter()
   state.attach(a);state.attach(b);a.emit('closed')
   assert.equal(state.ready,true)
+  const gate=Promise.withResolvers()
+  let last=0,visible
+  const update=statusWriter(root,async m=>{
+    if(!m.sequence || m.sequence===1)await gate.promise
+    if(last<m.sequence){last=m.sequence;visible=m.status}
+  })
+  const old=update(false)
+  await update(state.ready)
+  gate.resolve();await old
+  assert.equal(visible,'ready')
+  assert.equal(JSON.parse(await readFile(join(root,'status.json'))).status,'ready')
   b.emit('closed');assert.equal(state.ready,false)
 })
 test('a blocked poll permits heartbeats and shutdown drains the current write',async t=>{
