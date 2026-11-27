@@ -23,6 +23,19 @@ async function setup(t){
  }})
  return {root,run,job,calls,generated}
 }
+test('a dropped acknowledgement preserves the result through restart',async t=>{
+ const {root,run,calls,generated}=await setup(t)
+ const results=new Map()
+ let drop=true
+ const accept=msg=>{
+  if(msg.action==='complete'){
+   results.set(msg.job,msg.text)
+   if(drop){drop=false;throw Error('lost acknowledgement')}
+  }
+ }
+ assert.equal((await run(accept)).state,'retrying')
+ assert.deepEqual(await readdir(root),['pending.json'])
+})
 test('old audio folders survive new attempts',async t=>{
  const {root,run,generated}=await setup(t)
  await mkdir(join(root,'audio-old'))
