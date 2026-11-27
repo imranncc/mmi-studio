@@ -35,3 +35,12 @@ test('a persisted failure notice retries without replaying model work',async()=>
  assert.deepEqual(await deliverJob(notice,h.deps),{state:'failed'});assert.equal(h.removed,1);
  assert.deepEqual(h.calls.map(c=>c.action),['fail','fail']);
 });
+test('retry after a failed local delete preserves the original reply',async()=>{
+ let attempts=0
+ const calls=[]
+ const deps={request:async m=>calls.push(m),removePending:async()=>{if(!attempts++)throw Error('temporary storage failure')}}
+ assert.equal((await deliverJob(saved,deps)).state,'retrying')
+ assert.equal((await deliverJob(saved,deps)).state,'completed')
+ assert.deepEqual(calls.map(x=>x.action),['complete','complete'])
+ assert.deepEqual(calls[0],calls[1])
+})
