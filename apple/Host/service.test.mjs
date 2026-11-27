@@ -5,13 +5,20 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {setImmediate as flush} from 'node:timers/promises'
-import {startService,statusWriter} from './service.mjs'
+import {connectionState,startService,statusWriter} from './service.mjs'
 
 async function workspace(t){
   const root=await mkdtemp(join(tmpdir(),'mmi-service-'))
   t.after(()=>rm(root,{recursive:true,force:true}))
   return root
 }
+test('old close and late offline response cannot reset current readiness',async t=>{
+  const root=await workspace(t), state=connectionState()
+  const a=new EventEmitter(), b=new EventEmitter()
+  state.attach(a);state.attach(b);a.emit('closed')
+  assert.equal(state.ready,true)
+  b.emit('closed');assert.equal(state.ready,false)
+})
 test('a blocked poll permits heartbeats and shutdown drains the current write',async t=>{
   const root=await workspace(t), gate=Promise.withResolvers(), seen=[]
   let count=0
