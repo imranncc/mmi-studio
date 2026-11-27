@@ -46,6 +46,12 @@ test('a revoked lease closes without another generation',async t=>{
  assert.equal(outcome.state,'rejected');assert.equal(calls.at(-1).action,'fail')
  assert.equal(generated.length,1);assert.deepEqual(await readdir(root),[])
 })
+test('recover an interrupted operation without claiming another',async t=>{
+ const {root,run,calls,job}=await setup(t)
+ await writeFile(join(root,'active.json'),JSON.stringify(job))
+ await run()
+ assert.deepEqual(calls.map(x=>x.action),['fail']);assert.equal(calls[0].reason,'interrupted')
+})
 test('a second writer cannot enter an occupied workspace',async t=>{
  const {root,run,calls}=await setup(t)
  await mkdir(join(root,'writer'))
