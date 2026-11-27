@@ -7,7 +7,7 @@ export function speechChunks(text,maxLength=220){
   chunks.push(remaining.slice(0,end).trim());remaining=remaining.slice(end).trim();
  }return chunks;
 }
-export function createSpeechReader({synthesis,Utterance,onState=(_value)=>{},onError=(_message)=>{},startTimeoutMs=12000}){
+export function createSpeechReader({synthesis,Utterance,onState=(_value)=>{}, onError=(_message)=>{}, /* eslint-disable-line @typescript-eslint/no-unused-vars -- error callback intentionally ignores the message */startTimeoutMs=12000}){
  let generation=0,chunks=[],index=0,current=null,state='idle',watchdog=null,disposed=false,started=false;
  const setState=value=>{state=value;if(!disposed)onState(value);};
  const clearWatchdog=()=>{if(watchdog!==null){clearTimeout(watchdog);watchdog=null;}};

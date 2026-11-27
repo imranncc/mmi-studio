@@ -1,4 +1,5 @@
 import {identity,load,bootstrap,json,AppError,bindings} from '@/lib/server';
+import type {ActiveSession,NextTask} from '@/lib/types';
 import {nextTask} from '@/lib/flow.mjs';
 import {advanceSimulation,ownsRecording} from '@/lib/simulation.mjs';
 import {canRecoverRecording,endRecoveredPractice} from '@/lib/recording-recovery.mjs';
@@ -30,9 +31,9 @@ function priorAttempt(loaded:Loaded,id:string){
  return prior;
 }
 function currentRecording(loaded:Loaded,metadata:Pick<Ticket,'recordingId'|'kind'|'duration'|'recoverInterrupted'|'endInterruptedPractice'>,owner:string){
- const {state:s,attempts}=loaded,next:any=nextTask(s,attempts),drill=metadata.kind==='drill';
+ const {state:s,attempts}=loaded,next=nextTask(s,attempts) as NextTask,drill=metadata.kind==='drill';
  if(drill&&!(next.kind==='drill'&&next.id.startsWith('S')))throw new AppError(409,'This speaking drill is not currently assigned.');
- const active=drill?{id:next.id,attempt:attempts.filter(a=>a.exercise_id===next.id).length+1,recordingId:metadata.recordingId}:s.active;
+ const active:(ActiveSession|null)=drill?{id:next.id,attempt:attempts.filter(a=>a.exercise_id===next.id).length+1,recordingId:metadata.recordingId}:s.active;
  if(!active||active.recordingId!==metadata.recordingId)throw new AppError(409,'The active recording changed. Keep your device copy and refresh before continuing.');
  const recovering=!drill&&canRecoverRecording(active,owner,metadata.recordingId,metadata.recoverInterrupted);
  if(!drill&&!ownsRecording(active,owner)&&!recovering)throw new AppError(409,'This recording belongs to another live window. Finish and save it there.');
@@ -40,7 +41,7 @@ function currentRecording(loaded:Loaded,metadata:Pick<Ticket,'recordingId'|'kind
  if(!Number.isFinite(metadata.duration)||metadata.duration<0||metadata.duration>(drill?80:(active.responseSeconds??baseResponseSeconds)+5))throw new AppError(400,'The recording duration does not fit this task. Keep the file and use technical recovery.');
  return active;
 }
-function checkPinned(active:any,ticket:Ticket){if(active.id!==ticket.exerciseId||active.attempt!==ticket.attempt)throw new AppError(409,'This upload no longer matches the current recording opportunity. Keep your local copy.');}
+function checkPinned(active:ActiveSession,ticket:Ticket){if(active.id!==ticket.exerciseId||active.attempt!==ticket.attempt)throw new AppError(409,'This upload no longer matches the current recording opportunity. Keep your local copy.');}
 
 // Each request is bounded before materialization; no whole recording passes
 // through multipart form parsing or the native browser's large-Blob POST path.
@@ -80,7 +81,7 @@ export async function POST(req:Request){try{
   if(!/^(audio\/(webm|mp4|mpeg|mp3|wav|x-wav|ogg|aac|x-m4a)|video\/(webm|mp4))(?:;[^\r\n]*)?$/.test(metadata.mime)||metadata.mime.length>200)throw new AppError(400,'Use a supported audio or video recording.');
   const active=currentRecording(loaded,metadata,owner),token=crypto.randomUUID(),key=`recordings/${user.userId}/${metadata.recordingId}/${token}`;
   const upload=await bindings().BUCKET.createMultipartUpload(key,{httpMetadata:{contentType:metadata.mime}});
-  const ticket:Ticket={...metadata,uploaderOwner:owner,exerciseId:active.id,attempt:active.attempt,key,uploadId:upload.uploadId,expiresAt:Date.now()+86400000};
+  const ticket:Ticket={...metadata,uploaderOwner:owner,exerciseId:active.id??'',attempt:active.attempt??0,key,uploadId:upload.uploadId,expiresAt:Date.now()+86400000};
   try{await bindings().BUCKET.put(ticketKey(user.userId,token),JSON.stringify(ticket),{httpMetadata:{contentType:'application/json'}});}catch(e){await upload.abort().catch(()=>{});throw e;}
   return json({uploadToken:token,partSize});
  }
@@ -96,10 +97,10 @@ export async function POST(req:Request){try{
  if(priorAttempt(loaded,ticket.recordingId))return json(await bootstrap(user.userId,owner));
  const active=currentRecording(loaded,ticket,owner);checkPinned(active,ticket);
  const count=Math.ceil(ticket.size/partSize);
- if(!Array.isArray(body.parts)||body.parts.length!==count||body.parts.some((part:any,i:number)=>!part||part.partNumber!==i+1||typeof part.etag!=='string'||!part.etag||part.etag.length>256))throw new AppError(400,'Upload every recording part in order before completing.');
+ if(!Array.isArray(body.parts)||body.parts.length!==count||body.parts.some((part:{partNumber:number;etag:string},i:number)=>!part||part.partNumber!==i+1||typeof part.etag!=='string'||!part.etag||part.etag.length>256))throw new AppError(400,'Upload every recording part in order before completing.');
  const bucket=bindings().BUCKET;
  let object=await bucket.head(ticket.key);
- if(!object){await bucket.resumeMultipartUpload(ticket.key,ticket.uploadId).complete(body.parts.map((part:any)=>({partNumber:part.partNumber,etag:part.etag})));object=await bucket.head(ticket.key);}
+ if(!object){await bucket.resumeMultipartUpload(ticket.key,ticket.uploadId).complete(body.parts.map((part:{partNumber:number;etag:string})=>({partNumber:part.partNumber,etag:part.etag})));object=await bucket.head(ticket.key);}
  if(!object||object.size!==ticket.size)throw new AppError(409,'The saved upload is incomplete. Your device copy is retained; start the upload again.');
  const {state:s,revision}=loaded,drill=ticket.kind==='drill',now=Date.now();
  if(!drill){advanceSimulation(s,active);endRecoveredPractice(s,active,ticket.endInterruptedPractice);s.active=null;}

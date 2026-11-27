@@ -23,6 +23,23 @@ const stop=new Promise(r=>{done=r});
 process.once('SIGINT',done);process.once('SIGTERM',done);
 try{
  const url=await mf.ready;
+  // The local worker can take a moment to begin accepting connections after
+  // mf.ready resolves; poll until it does so spawned suites never see a bare
+  // ECONNRESET on their first request.
+  {
+    let lastErr;
+    for(let attempt=0;attempt<50;attempt++){
+      try{
+        const probe=await fetch(new URL('/api/studio',url),{method:'GET'});
+        await probe.arrayBuffer();
+        break;
+      }catch(e){
+        lastErr=e;
+        await new Promise(r=>setTimeout(r,100));
+      }
+    }
+    if(lastErr)throw lastErr;
+  }
  const db=await mf.getD1Database('DB');
  for(const f of readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort()){
   const sql=readFileSync(join('drizzle',f),'utf8').replaceAll('--> statement-breakpoint','');

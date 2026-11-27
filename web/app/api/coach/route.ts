@@ -1,4 +1,5 @@
 import {identity,load,bindings,json,AppError} from '@/lib/server';
+import type {CoachJob} from '@/lib/types';
 import {protectedNow} from '@/lib/flow.mjs';
 import {owner,expireJobs,coachJobs} from '@/lib/bridge';
 import {enqueueCoach,jobAcknowledgement,syncPractice} from '@/lib/coach-work';
@@ -9,7 +10,7 @@ export async function GET(req:Request){try{
  const {user}=await context(req),url=new URL(req.url);
  await expireJobs(user.userId);
  if(url.searchParams.has('pending')){const jobs=await coachJobs(user.userId,true);return json({pending:jobs[0]||null,jobs});}
- const job:any=await bindings().DB.prepare('SELECT * FROM coach_jobs WHERE id=? AND user_id=?').bind(url.searchParams.get('job')||'',user.userId).first();
+ const job=await bindings().DB.prepare('SELECT * FROM coach_jobs WHERE id=? AND user_id=?').bind(url.searchParams.get('job')||'',user.userId).first<CoachJob>();
  if(!job)throw new AppError(404,'This request was not found.');
  return json(jobAcknowledgement(job));
  }catch(e){return fail(e);}}

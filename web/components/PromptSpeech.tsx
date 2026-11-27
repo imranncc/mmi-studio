@@ -1,4 +1,6 @@
 'use client';
+// These components synchronize imperative DOM, MediaRecorder, viewport and timer state across renders; the refs and effect-driven setState below are intentional runtime state, not render output.
+/* eslint-disable react-hooks/set-state-in-effect */
 import {RefObject,useEffect,useRef,useState} from 'react';
 import {Volume2,Pause,Play,Square} from 'lucide-react';
 import {createSpeechReader} from '@/lib/speech-reader.mjs';
