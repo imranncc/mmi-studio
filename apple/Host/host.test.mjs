@@ -101,6 +101,9 @@ test('only the current lease can publish one result to its owner',async t=>{
    }
  }
  const run=generate=>runOnce({root,request,generate})
+ assert.equal((await run(async()=>{consent=false;version++;return 'stale'})).state,'rejected')
+ consent=true
+ assert.equal(visible.size,0)
  assert.equal((await run(async()=> 'current')).state,'retrying')
  assert.equal((await run(async()=> assert.fail('second generation'))).state,'completed')
  assert.equal(accepted,1)
