@@ -23,6 +23,12 @@ async function setup(t){
  }})
  return {root,run,job,calls,generated}
 }
+test('old audio folders survive new attempts',async t=>{
+ const {root,run,generated}=await setup(t)
+ await mkdir(join(root,'audio-old'))
+ await run();await run()
+ assert.notEqual(generated[0],generated[1]);assert.deepEqual(await readdir(root),['audio-old'])
+})
 test('reject stale audio before speech and clean up after worker failures',async t=>{
  const {root}=await setup(t)
  let calls=0
