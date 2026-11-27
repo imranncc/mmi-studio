@@ -23,6 +23,15 @@ test('missing operation is terminal without trying to complete it again',async()
  const h=harness([error(404)]);assert.deepEqual(await deliverJob(saved,h.deps),{state:'rejected',status:404});
  assert.equal(h.calls.length,1);assert.equal(h.removed,1);
 });
+test('network error while reporting rejection preserves response for retry',async()=>{
+ const h=harness([error(409),error(503)]);assert.deepEqual(await deliverJob(saved,h.deps),{state:'retrying'});assert.equal(h.removed,0);
+});
 test('transient completion failure does not discard or fail a good answer',async()=>{
  const h=harness([error(503)]);assert.deepEqual(await deliverJob(saved,h.deps),{state:'retrying'});assert.equal(h.calls.length,1);assert.equal(h.removed,0);
+});
+test('a persisted failure notice retries without replaying model work',async()=>{
+ const h=harness([error(503)]),notice={...saved,kind:'failure',reason:'interrupted'};
+ assert.deepEqual(await deliverJob(notice,h.deps),{state:'retrying'});assert.equal(h.removed,0);
+ assert.deepEqual(await deliverJob(notice,h.deps),{state:'failed'});assert.equal(h.removed,1);
+ assert.deepEqual(h.calls.map(c=>c.action),['fail','fail']);
 });
