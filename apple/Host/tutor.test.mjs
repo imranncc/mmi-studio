@@ -35,3 +35,9 @@ test('an early event flood fails closed',async()=>{
   await assert.rejects(answer({events,start,threadId:'x'}),/limit/)
   assert.equal(events.listenerCount('notification'),0)
 })
+test('a stalled turn is interrupted once',async()=>{
+  const events=new EventEmitter(),ids=[]
+  await assert.rejects(answer({events,threadId:'x',timeout:15,start:()=>({turn:{id:'x1'}}),interrupt:id=>ids.push(id)}),/deadline/)
+  assert.deepEqual(ids,['x1'])
+  assert.equal(events.listenerCount('notification'),0)
+})
