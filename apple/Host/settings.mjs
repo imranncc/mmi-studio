@@ -41,3 +41,12 @@ export async function provision(root,{port,beforeRename}={}){
     return {port:next.port}
   }finally{await rm(lock,{recursive:true})}
 }
+const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+export function preview(directory){
+  if(!isAbsolute(directory))throw Error('Expected absolute demo path')
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict>'+
+    '<key>Label</key><string>org.example.studio.preview</string>'+
+    '<key>ProgramArguments</key><array><string>'+escape(process.execPath)+'</string><string>'+
+    escape(join(directory,'Host','demo.mjs'))+'</string></array></dict></plist>'
+}
+// Exercise replacement with an injected fixture manager only. No OS service calls.
