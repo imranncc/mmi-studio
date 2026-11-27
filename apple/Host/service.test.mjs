@@ -61,4 +61,5 @@ test('back off, cap and reset after a successful poll without logging sensitive 
   }
   await host.stop()
   assert.equal(queue.size,0)
+  assert.doesNotMatch(log.join('')+await readFile(join(root,'status.json'),'utf8'),/SENSITIVE_MARKER/)
 })
