@@ -21,3 +21,11 @@ test('match replies and expire unanswered calls',async()=>{
   await assert.rejects(c,/timed out/)
   assert.equal(client.pending,0)
 })
+test('process exit rejects both callers once and ignores late replies',async()=>{
+  const {client,child,sent}=fixture()
+  const calls=Promise.allSettled([client.request('a'),client.request('b')])
+  child.emit('exit')
+  child.emit('message',{id:sent[0].id,result:'late'})
+  assert.deepEqual((await calls).map(r=>r.status),['rejected','rejected'])
+  assert.equal(client.pending,0)
+})
