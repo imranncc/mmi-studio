@@ -77,8 +77,30 @@ try{
  const autoId=auto.jobs.find(j=>j.attempt===target&&j.action==='transcribe').id;
  assert.equal((await call({action:'sync-practice'})).queued,0);
  const attached=await call(chat('discuss my recorded answer',{attempt:target,lessonId:'L01'}));
- const dependency=await claim();assert.equal(dependency.id,autoId,'attached answer transcription precedes chat');
- await worker({action:'complete',job:dependency.id,lease:dependency.lease,text:'I would speak with my colleague and clarify the concern.'});
+ const {runOnce}=await import('../../apple/Host/host.mjs');
+ const {localTransport}=await import('../../apple/Host/transport.mjs');
+ const {mkdtemp,readFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'studio-audio-'));
+ const send=localTransport({port:5173,session:config.secret});
+ const transcript='I would speak with my colleague and clarify the concern.';
+ let lost=true,generations=0;
+ try{
+  const cycle=()=>runOnce({root,request:async m=>{
+   const answer=await send(m);
+   if(m.action==='complete'&&lost){lost=false;throw Error('lost acknowledgement')}
+   return answer;
+  },generate:async(job,file)=>{
+   assert.equal(job.id,autoId,'attached answer transcription precedes chat');
+   assert.ok((await readFile(file)).length);
+   generations++;
+   return transcript;
+  }});
+  assert.equal((await cycle()).state,'retrying');
+  assert.equal((await cycle()).state,'completed');
+  assert.equal(generations,1);
+ }finally{await rm(root,{recursive:true,force:true})}
  const attachedJob=await claim();assert.equal(attachedJob.id,attached.jobId);
  assert.ok(attachedJob.work.instructions.includes('I would speak with my colleague'));
  assert.ok(attachedJob.work.instructions.includes('"done":true'));
@@ -89,7 +111,13 @@ try{
  assert.equal(reviewInput.reviewAuthorization.baselineComplete,true,'reviewer receives authoritative completion instead of guessing from old tutor history');
  await worker({action:'complete',job:feedback.id,lease:feedback.lease,text:JSON.stringify(response)});
  conversation=await call(null,'/api/studio?action=conversation');
- const reviewed=conversation.attempts.find(a=>a.id===target);assert.ok(reviewed.transcript);assert.equal(reviewed.feedback.communication,'not_assessed');
+ const reviewed=conversation.attempts.find(a=>a.id===target);assert.equal(reviewed.transcript,transcript);
+ assert.equal(conversation.attempts.filter(a=>a.id===target).length,1);
+ const otherProfile=await call(null,'/api/studio?action=conversation',200,{Cookie:'mmi_demo=2',Origin:origin});
+ assert.ok(!JSON.stringify(otherProfile).includes(transcript));
+ assert.ok(!JSON.stringify(otherProfile).includes('QA answer-specific tutoring reply.'));
+ console.log('PASS one transcript and private tutoring reply after a lost acknowledgement');
+ assert.equal(reviewed.feedback.communication,'not_assessed');
  assert.equal((await call({action:'sync-practice'})).queued,0);
 
  // A refused/ungrounded review is a terminal validation failure, never an HTTP
