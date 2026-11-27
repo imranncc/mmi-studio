@@ -47,6 +47,8 @@ export function openClient(launch,{timeout=2000,grace=500}={}) {
   }
   async function reply({learner,text,action='chat'}){
     if(!learner||!text||!['chat','feedback'].includes(action))throw Error('Invalid tutor input')
+    if(busy.has(learner))throw Error('Session busy')
+    busy.add(learner)
     try{
       const saved=action==='chat' && sessions.get(learner)
       const thread=saved ? await request('thread/status',{threadId:saved}) :
