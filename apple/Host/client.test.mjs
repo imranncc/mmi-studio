@@ -47,7 +47,7 @@ test('separate chats by learner, isolate feedback and leave busy turns untouched
     child.emit('message',{method:'item/completed',params:{threadId,turnId:'turn',item:{id:'a',type:'agentMessage',text:threadId}}})
     child.emit('message',{method:'turn/completed',params:{threadId,turn:{id:'turn',status:'completed'}}})
   }
-  for(const [learner,action,id] of [['a','chat','1'],['b','chat','2'],['a','chat','1']]){
+  for(const [learner,action,id] of [['a','chat','1'],['b','chat','2'],['a','feedback','3'],['a','chat','1']]){
     assert.equal(await client.reply({learner,action,text:learner+action}),id)
   }
 })
