@@ -87,6 +87,26 @@ test('reject stale audio before speech and clean up after worker failures',async
  }
  assert.equal(calls,1)
 })
+test('only the current lease can publish one result to its owner',async t=>{
+ const {root}=await setup(t)
+ let version=1,consent=true,accepted=0,lost=true
+ const visible=new Map()
+ const request=async m=>{
+   if(m.action==='claim')return {job:{action:'transcribe',id:'task',lease:String(version)}}
+   if(m.action==='audio')return new Response('clip')
+   if(m.action==='complete'){
+     if(!consent||m.lease!==String(version))throw Object.assign(Error(),{status:409})
+     if(!visible.has('owner')){accepted++;visible.set('owner',m.text)}
+     if(lost){lost=false;throw Error('lost acknowledgement')}
+   }
+ }
+ const run=generate=>runOnce({root,request,generate})
+ assert.equal((await run(async()=> 'current')).state,'retrying')
+ assert.equal((await run(async()=> assert.fail('second generation'))).state,'completed')
+ assert.equal(accepted,1)
+ assert.equal(visible.get('owner'),'current')
+ assert.equal(visible.has('another'),false)
+})
 test('only one owner claims work until the first releases the workspace',async t=>{
  const {root}=await setup(t)
  const hold=Promise.withResolvers(), entered=Promise.withResolvers()
