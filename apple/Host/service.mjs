@@ -3,6 +3,19 @@ import {join} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {runOnce} from './host.mjs'
 
+export function connectionState(){
+  let current
+  return {
+    attach(client){
+      current=client
+      client.once('closed',()=>{if(client===current)current=null})
+    },
+    get ready(){return !!current}
+  }
+}
+
+// Sequence numbers travel with the heartbeat. A late response cannot replace
+// newer local state, and receivers can reject out-of-order requests.
 export function statusWriter(root,request){
   let issued=0, writes=Promise.resolve()
   async function update(ready){
