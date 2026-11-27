@@ -37,3 +37,7 @@ test('redirects do not forward the host session',async t=>{
  await assert.rejects(localTransport(options)({action:'claim'}),/unavailable/)
  assert.equal(forwarded,0)
 })
+test('a stalled response body cannot keep a claim open',async t=>{
+ const options=await fixture(t,(req,res)=>{res.writeHead(200);res.write('{')})
+ await assert.rejects(localTransport({...options,timeout:80})({action:'claim'}),/unavailable/)
+})
