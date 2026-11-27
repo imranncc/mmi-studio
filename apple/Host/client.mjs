@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {answer} from './tutor.mjs'
 
 // The caller supplies a disposable IPC transport, never the user's tutor process.
 export function openClient(launch,{timeout=2000,grace=500}={}) {
@@ -44,6 +45,20 @@ export function openClient(launch,{timeout=2000,grace=500}={}) {
       catch{settle(id,'Request failed')}
     })
   }
+  async function reply({learner,text,action='chat'}){
+    if(!learner||!text||!['chat','feedback'].includes(action))throw Error('Invalid tutor input')
+    try{
+      const saved=action==='chat' && sessions.get(learner)
+      const thread=saved ? await request('thread/status',{threadId:saved}) :
+        await request('thread/start',{transient:true,tools:[]})
+      if(thread?.status!=='idle'||!thread.id||(saved&&saved!==thread.id) ||
+         (!saved&&[...sessions.values()].includes(thread.id)))throw Error('Session busy')
+      const threadId=thread.id
+      if(action==='chat')sessions.set(learner,threadId)
+      return await answer({events:child,threadId,timeout,
+        start:()=>request('turn/start',{threadId,text,tools:[],approvalPolicy:'never'}),
+        interrupt:turnId=>request('turn/interrupt',{threadId,turnId})})
+    }finally{busy.delete(learner)}
   }
-  return {request,get pending(){return pending.size}}
+  return {request,reply,get pending(){return pending.size}}
 }
