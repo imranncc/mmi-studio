@@ -36,6 +36,12 @@ test('a dropped acknowledgement preserves the result through restart',async t=>{
  assert.equal((await run(accept)).state,'retrying')
  assert.deepEqual(await readdir(root),['pending.json'])
 })
+test('a second writer cannot enter an occupied workspace',async t=>{
+ const {root,run,calls}=await setup(t)
+ await mkdir(join(root,'writer'))
+ await assert.rejects(run(),{code:'EEXIST'})
+ assert.equal(calls.length,0)
+})
 test('old audio folders survive new attempts',async t=>{
  const {root,run,generated}=await setup(t)
  await mkdir(join(root,'audio-old'))
@@ -54,6 +60,19 @@ test('reject stale audio before speech and clean up after worker failures',async
    assert.deepEqual(await readdir(root),[])
  }
  assert.equal(calls,1)
+})
+test('only one owner claims work until the first releases the workspace',async t=>{
+ const {root}=await setup(t)
+ const hold=Promise.withResolvers(), entered=Promise.withResolvers()
+ const request=async m=>{
+   if(m.action==='claim'){entered.resolve();await hold.promise;return {}}
+ }
+ const first=runOnce({root,request})
+ await entered.promise
+ await assert.rejects(runOnce({root,request}),{code:'EEXIST'})
+ hold.resolve()
+ await first
+ assert.equal((await runOnce({root,request})).state,'idle')
 })
 test('a failed offline prerequisite prevents the host from claiming audio',async t=>{
  const {root,calls}=await setup(t)
