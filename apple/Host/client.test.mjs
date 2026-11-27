@@ -12,11 +12,13 @@ function fixture(stall=false){
   },{grace:10,timeout:100})
   return {client,child,sent,signals}
 }
-test('match replies and expire unanswered calls',async()=>{
+test('resolve replies by ID, expire an unanswered call and refuse approval',async()=>{
   const {client,child,sent}=fixture()
   const a=client.request('a'), b=client.request('b'), c=client.request('c')
   child.emit('message',{id:sent[1].id,result:2})
   child.emit('message',{id:sent[0].id,result:1})
+  child.emit('message',{id:3,method:'approve'})
+  assert.equal(sent.at(-1).error.code,-32601)
   assert.deepEqual(await Promise.all([a,b]),[1,2])
   await assert.rejects(c,/timed out/)
   assert.equal(client.pending,0)

@@ -28,7 +28,7 @@ export function openClient(launch,{timeout=2000,grace=500}={}) {
     if(closed || !m)return
     if(m.method){
       if(m.id!=null){
-        return
+        try{child.send({id:m.id,error:{code:-32601,message:'Tool access denied'}})}catch{disconnect()}
       }else child.emit('notification',m)
       return
     }
