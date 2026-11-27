@@ -22,3 +22,42 @@ assert.equal(messages.filter(m=>JSON.stringify(m).includes(text)).length,1);
 await call({action:'consent',value:false},'/api/studio');
 await call(chat(),'/api/coach',403);
 console.log('PASS simulated tutor conversation, replay and consent withdrawal');
+
+// Cross the real demo HTTP boundary with an isolated host and no external provider.
+const {localTransport}=await import('../../apple/Host/transport.mjs');
+const {runOnce}=await import('../../apple/Host/host.mjs');
+const {mkdtemp,rm}=await import('node:fs/promises');
+const {tmpdir}=await import('node:os');
+const {join}=await import('node:path');
+const root=await mkdtemp(join(tmpdir(),'mmi-integration-'));
+const send=localTransport({port:5173,session:config.secret});
+const consent=value=>call({action:'consent',value},'/api/studio');
+const owned=()=>call(null,'/api/studio?action=messages');
+try{
+ await consent(true);
+ await send({action:'heartbeat',status:'ready'});
+ await call(chat('Ask about return deadlines'));
+ const stale='Stale reply from the old lease';
+ const rejected=await runOnce({root,request:send,generate:async()=>{
+   await consent(false);
+   await consent(true);
+   return stale;
+ }});
+ assert.equal(rejected.state,'rejected');
+ assert.ok(!JSON.stringify(await owned()).includes(stale));
+ await call(chat('Ask about alternative copies'));
+ let lost=true,generated=0;
+ const host=()=>runOnce({root,request:async m=>{
+   const result=await send(m);
+   if(m.action==='complete'&&lost){lost=false;throw Error('Dropped acknowledgement')}
+   return result;
+ },generate:async()=>{generated++;return 'Try the next available edition.'}});
+ assert.equal((await host()).state,'retrying');
+ assert.equal((await host()).state,'completed');
+ assert.equal(generated,1);
+ const visible=m=>JSON.stringify(m).includes('Try the next available edition.');
+ assert.equal((await owned()).filter(visible).length,1);
+ const other=await call(null,'/api/studio?action=messages',200,{Cookie:'mmi_demo=2',Origin:origin});
+ assert.equal(other.filter(visible).length,0);
+ console.log('PASS Apple host rejected revoked work and delivered one private reply after a lost acknowledgement');
+}finally{await rm(root,{recursive:true,force:true})}
