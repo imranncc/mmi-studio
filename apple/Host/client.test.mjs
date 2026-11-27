@@ -23,6 +23,7 @@ test('resolve replies by ID, expire an unanswered call and refuse approval',asyn
   assert.deepEqual(await Promise.all([a,b]),[1,2])
   await assert.rejects(c,/timed out/)
   assert.equal(client.pending,0)
+  await client.shutdown()
 })
 test('process exit rejects both callers once and ignores late replies',async()=>{
   const {client,child,sent}=fixture()
@@ -54,4 +55,12 @@ test('separate chats by learner, isolate feedback and leave busy turns untouched
   await assert.rejects(client.reply({learner:'a',text:'skip'}),/busy/)
   assert.equal(sent.at(-1).method,'thread/status')
   assert.equal(await client.reply({learner:'c',text:'ready'}),'4')
+  await client.shutdown()
+})
+test('force shutdown only for a child that missed the deadline',async()=>{
+  for(const stall of [true,false]){
+    const {client,signals}=fixture(stall)
+    await Promise.all([client.shutdown(),client.shutdown()])
+    assert.deepEqual(signals,stall?['SIGTERM','SIGKILL']:['SIGTERM'])
+  }
 })

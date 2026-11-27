@@ -62,5 +62,18 @@ export function openClient(launch,{timeout=2000,grace=500}={}) {
         interrupt:turnId=>request('turn/interrupt',{threadId,turnId})})
     }finally{busy.delete(learner)}
   }
-  return {request,reply,get pending(){return pending.size}}
+  async function stopChild(){
+    stopping=true
+    disconnect()
+    if(child.exitCode!=null)return
+    child.kill('SIGTERM')
+    let timer
+    try{
+      await Promise.race([exited,new Promise(resolve=>{
+        timer=setTimeout(()=>{child.kill('SIGKILL');resolve()},grace)
+      })])
+    }finally{clearTimeout(timer)}
+  }
+  function shutdown(){return shutdownResult??=stopChild()}
+  return {request,reply,shutdown,get pending(){return pending.size}}
 }
